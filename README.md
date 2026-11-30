@@ -20,13 +20,14 @@ bench/                benchmark harness + persisted best results
 ## Solution contract
 
 - A solution is any `src/dayNN.jl` or `src/dayNN_anything.jl` — the `_suffix` marks a version, so `day01.jl`, `day01_v2.jl` and `day01_fast.jl` are all valid and compete for the same day's best time.
+- `src/day00.jl` is documentation only and is never benchmarked.
 - It must define `solve(lines; part1=false)`. With `part1=true` it returns part 1, otherwise part 2.
 - It should `@test` both parts against `data/dayNN_test.txt`. Tests run in `make test` and again when the benchmark harness loads the file.
 - `data/dayNN.txt` is the measured input. Days without it are skipped.
 
 ## The example: last year's Day 1
 
-`src/day00.jl` is last year's Day 1 kept as a runnable template. It follows the contract above, so `make bench` measures it exactly like any other day:
+`src/day00.jl` is last year's Day 1 kept as a runnable template. It follows the contract above, but is excluded from benchmarks — it documents the workflow rather than being a 2026 puzzle:
 
 ```julia
 using Test
@@ -83,8 +84,7 @@ Times are machine-dependent: only compare values produced on the same machine.
 <!-- TIMINGS_START -->
 | Day | Part 1 | Part 2 |
 |:---|:---|:---|
-| 00 (example) | 123.417 μs (`day00.jl`) | 158.750 μs (`day00.jl`) |
-| **Total (best of each day)** | **123.417 μs** | **158.750 μs** |
+| _No benchmarks yet_ | — | — |
 <!-- TIMINGS_END -->
 
 ## Memory use
@@ -94,7 +94,7 @@ The allocation size of the same run that produced the timing above.
 <!-- MEMORY_START -->
 | Day | Part 1 | Part 2 |
 |:---|:---|:---|
-| 00 (example) | 260.700 KiB (`day00.jl`) | 346.560 KiB (`day00.jl`) |
+| _No benchmarks yet_ | — | — |
 <!-- MEMORY_END -->
 
 ## Agent notes

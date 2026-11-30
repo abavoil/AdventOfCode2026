@@ -18,6 +18,7 @@ const README_FILE = joinpath(ROOT, "README.md")
 const RESULTS_FILE = joinpath(@__DIR__, "results.toml")
 
 const DAY_RE = r"^day(\d{2})(?:_.*)?\.jl$"
+const EXCLUDED_DAYS = Set(["00"])  # day00.jl is the kept example, not a puzzle
 const TIMINGS_OPEN = "<!-- TIMINGS_START -->"
 const TIMINGS_CLOSE = "<!-- TIMINGS_END -->"
 const MEMORY_OPEN = "<!-- MEMORY_START -->"
@@ -29,7 +30,13 @@ const BTIME_RE = r"([\d.]+)\s*(ns|μs|µs|ms|s)\s+\(\d+\s+allocations?:\s*([\d.]
 
 sha256_file(path) = bytes2hex(open(sha256, path))
 
-target_files() = sort(filter(f -> occursin(DAY_RE, f), readdir(SRC_DIR)))
+function target_files()
+    files = filter(readdir(SRC_DIR)) do f
+        m = match(DAY_RE, f)
+        return m !== nothing && !(m[1] in EXCLUDED_DAYS)
+    end
+    return sort(files)
+end
 
 function parse_btime(text)
     m = match(BTIME_RE, text)
@@ -96,6 +103,9 @@ format_value(::Val{:memory}, best) = Base.format_bytes(round(Int, best["bytes"])
 function markdown_table(results, kind)
     out = ["| Day | Part 1 | Part 2 |", "|:---|:---|:---|"]
     best = get(results, "best", Dict())
+    if isempty(best)
+        return join([out..., "| _No benchmarks yet_ | — | — |"], "\n")
+    end
     totals = [0.0, 0.0]
     for day in sort(collect(keys(best)))
         cells = String[]
@@ -154,6 +164,9 @@ function main()
         results["versions"] = versions
 
         best = get(results, "best", Dict{String,Any}())
+        for day in EXCLUDED_DAYS
+            delete!(best, day)
+        end
         for file in files
             haskey(versions, file) || continue
             m = match(DAY_RE, file)
