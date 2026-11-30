@@ -155,6 +155,7 @@ function main()
 
         best = get(results, "best", Dict{String,Any}())
         for file in files
+            haskey(versions, file) || continue
             m = match(DAY_RE, file)
             m === nothing && continue
             day = m[1]
