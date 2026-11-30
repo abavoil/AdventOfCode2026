@@ -1,0 +1,175 @@
+# Discovers `dayNN[_anything].jl`, benchmarks `solve(lines; part1=...)` with @btime,
+# keeps the best time/memory per day and part, and regenerates the README tables.
+# Adapted from AdventOfCode2025/update_benchmarks.jl: SHA256 caching avoids
+# re-benchmarking unchanged files; best results are persisted in results.toml so
+# they survive source changes, and the memory cell comes from the winning run.
+#
+# Julia 1.12+ note: fetch `solve` with Core.eval and call it through
+# Base.invokelatest, otherwise the module's world age hides the new method.
+
+using BenchmarkTools
+using TOML
+using SHA
+
+const ROOT = normpath(@__DIR__, "..")
+const SRC_DIR = joinpath(ROOT, "src")
+const DATA_DIR = joinpath(ROOT, "data")
+const README_FILE = joinpath(ROOT, "README.md")
+const RESULTS_FILE = joinpath(@__DIR__, "results.toml")
+
+const DAY_RE = r"^day(\d{2})(?:_.*)?\.jl$"
+const TIMINGS_OPEN = "<!-- TIMINGS_START -->"
+const TIMINGS_CLOSE = "<!-- TIMINGS_END -->"
+const MEMORY_OPEN = "<!-- MEMORY_START -->"
+const MEMORY_CLOSE = "<!-- MEMORY_END -->"
+
+const TIME_MULT = Dict("ns" => 1.0, "μs" => 1e3, "µs" => 1e3, "ms" => 1e6, "s" => 1e9)
+const MEM_MULT = Dict("bytes" => 1.0, "KiB" => 1024.0, "MiB" => 1024.0^2, "GiB" => 1024.0^3)
+const BTIME_RE = r"([\d.]+)\s*(ns|μs|µs|ms|s)\s+\(\d+\s+allocations?:\s*([\d.]+)\s*(bytes|KiB|MiB|GiB)\)"
+
+sha256_file(path) = bytes2hex(open(sha256, path))
+
+target_files() = sort(filter(f -> occursin(DAY_RE, f), readdir(SRC_DIR)))
+
+function parse_btime(text)
+    m = match(BTIME_RE, text)
+    m === nothing && return (Inf, Inf)
+    return (parse(Float64, m[1]) * TIME_MULT[m[2]], parse(Float64, m[3]) * MEM_MULT[m[4]])
+end
+
+"Run one @btime and return (time_ns, bytes) parsed from its single output line."
+function measure(f, lines, part1::Bool)
+    pipe = Pipe()
+    redirect_stdout(pipe) do
+        if part1
+            @btime Base.invokelatest($f, $lines; part1=true)
+        else
+            @btime Base.invokelatest($f, $lines; part1=false)
+        end
+    end
+    close(pipe.in)
+    return parse_btime(read(pipe.out, String))
+end
+
+function bench_file(file)
+    day = match(DAY_RE, file)[1]
+    datafile = joinpath(DATA_DIR, "day$(day).txt")
+    isfile(datafile) || return nothing
+
+    lines = readlines(datafile)
+    mod = Module()
+    Core.eval(mod, :(println(args...) = nothing))
+    try
+        Base.include(mod, joinpath(SRC_DIR, file))
+        solve_fn = Core.eval(mod, :solve)
+        t1, b1 = measure(solve_fn, lines, true)
+        t2, b2 = measure(solve_fn, lines, false)
+        all(isfinite, (t1, b1, t2, b2)) || return nothing
+        return (part1 = Dict("time_ns" => t1, "bytes" => b1),
+                part2 = Dict("time_ns" => t2, "bytes" => b2))
+    catch e
+        @warn "Could not benchmark $file" exception = e
+        return nothing
+    end
+end
+
+load_results() = isfile(RESULTS_FILE) ? TOML.parsefile(RESULTS_FILE) : Dict{String,Any}()
+
+save_results(results) = open(RESULTS_FILE, "w") do io
+    TOML.print(io, results; sorted=true)
+end
+
+function record!(daybest, file, record)
+    for part in ("part1", "part2")
+        haskey(record, part) || continue
+        cand = record[part]
+        if haskey(daybest, part) && daybest[part]["time_ns"] <= cand["time_ns"]
+            continue
+        end
+        daybest[part] = Dict("time_ns" => cand["time_ns"], "bytes" => cand["bytes"], "version" => file)
+    end
+end
+
+format_value(::Val{:time}, best) = BenchmarkTools.prettytime(best["time_ns"])
+format_value(::Val{:memory}, best) = Base.format_bytes(round(Int, best["bytes"]))
+
+function markdown_table(results, kind)
+    out = ["| Day | Part 1 | Part 2 |", "|:---|:---|:---|"]
+    best = get(results, "best", Dict())
+    totals = [0.0, 0.0]
+    for day in sort(collect(keys(best)))
+        cells = String[]
+        for (i, part) in enumerate(("part1", "part2"))
+            b = get(best[day], part, nothing)
+            if b === nothing
+                push!(cells, "—")
+            else
+                totals[i] += b["time_ns"]
+                push!(cells, "$(format_value(Val(kind), b)) (`$(b["version"])`)")
+            end
+        end
+        push!(out, "| $(day == "00" ? "00 (example)" : day) | $(join(cells, " | ")) |")
+    end
+    if kind === :time
+        total_cells = BenchmarkTools.prettytime.(totals)
+        push!(out, "| **Total (best of each day)** | **$(total_cells[1])** | **$(total_cells[2])** |")
+    end
+    return join(out, "\n")
+end
+
+function replace_block(content, open_marker, close_marker, body)
+    pattern = Regex("(?s)($open_marker).*?($close_marker)")
+    if occursin(pattern, content)
+        return replace(content, pattern => "$(open_marker)\n$(body)\n$(close_marker)")
+    end
+    return content * "\n\n$(open_marker)\n$(body)\n$(close_marker)\n"
+end
+
+function main()
+    results = load_results()
+    if !("--readme" in ARGS)
+        versions = get(results, "versions", Dict{String,Any}())
+        files = target_files()
+        for file in files
+            sha = sha256_file(joinpath(SRC_DIR, file))
+            cached = get(versions, file, nothing)
+            if cached !== nothing && get(cached, "sha", "") == sha &&
+               haskey(cached, "part1") && haskey(cached, "part2")
+                println("[skip] $file (unchanged)")
+                continue
+            end
+            print("[bench] $file ... ")
+            r = bench_file(file)
+            if r === nothing
+                println("FAILED")
+                continue
+            end
+            println("p1=$(BenchmarkTools.prettytime(r.part1["time_ns"])), " *
+                    "p2=$(BenchmarkTools.prettytime(r.part2["time_ns"]))")
+            versions[file] = Dict("sha" => sha, "part1" => r.part1, "part2" => r.part2)
+        end
+        for file in collect(keys(versions))
+            file in files || delete!(versions, file)
+        end
+        results["versions"] = versions
+
+        best = get(results, "best", Dict{String,Any}())
+        for file in files
+            m = match(DAY_RE, file)
+            m === nothing && continue
+            day = m[1]
+            haskey(best, day) || (best[day] = Dict{String,Any}())
+            record!(best[day], file, versions[file])
+        end
+        results["best"] = best
+        save_results(results)
+    end
+
+    content = isfile(README_FILE) ? read(README_FILE, String) : ""
+    content = replace_block(content, TIMINGS_OPEN, TIMINGS_CLOSE, markdown_table(results, :time))
+    content = replace_block(content, MEMORY_OPEN, MEMORY_CLOSE, markdown_table(results, :memory))
+    write(README_FILE, content)
+    println("README.md updated.")
+end
+
+main()

@@ -1,0 +1,104 @@
+# AdventOfCode2026
+
+[![Benchmarks](https://github.com/abavoil/AdventOfCode2026/actions/workflows/bench.yml/badge.svg)](https://github.com/abavoil/AdventOfCode2026/actions/workflows/bench.yml)
+[![Julia](https://img.shields.io/badge/Julia-1.13-9558b3?logo=julia)](https://julialang.org/)
+
+Julia solutions for [Advent of Code 2026](https://adventofcode.com/2026). Code is public; puzzle inputs live in the private [`AdventOfCode2026-data`](https://github.com/abavoil/AdventOfCode2026-data) submodule, so clones need `git clone --recurse-submodules`.
+
+## Layout
+
+```
+src/day00.jl          kept example (last year's Day 1)
+src/dayNN.jl          one solution per day
+src/dayNN_anything.jl alternative version of the same day
+src/utils.jl          generic helpers (compact grid printing, fast parsing, …)
+src/dayXY.jl          template, ignored by the harness
+data/dayNN.txt        real input, used for benchmarking
+data/dayNN_test.txt   sample input, used by @test
+bench/                benchmark harness + persisted best results
+.github/workflows/    CI that benchmarks and rewrites this README
+```
+
+## Solution contract
+
+- A solution is any `src/dayNN.jl` or `src/dayNN_anything.jl` — the `_suffix` marks a version, so `day01.jl`, `day01_v2.jl` and `day01_fast.jl` are all valid and compete for the same day's best time.
+- It must define `solve(lines; part1=false)`. With `part1=true` it returns part 1, otherwise part 2.
+- It should `@test` both parts against `data/dayNN_test.txt`. Tests run in `make test` and again when CI loads the file.
+- `data/dayNN.txt` is the measured input. Days without it are skipped.
+
+## The example: last year's Day 1
+
+`src/day00.jl` is last year's Day 1 kept as a runnable template. It follows the contract above, so CI benchmarks it exactly like any other day:
+
+```julia
+using Test
+
+# Last year's Day 1, kept as the worked example for the 2026 solution contract.
+function solve(lines; part1=false)
+    n = length(lines)
+    l1 = Vector{Int}(undef, n)
+    l2 = Vector{Int}(undef, n)
+
+    for (i, line) in enumerate(lines)
+        l1[i], l2[i] = parse.(Int, split(line))
+    end
+
+    if part1
+        return sum(abs.(sort(l1) .- sort(l2)))
+    else
+        return sum(x * count(==(x), l1) * count(==(x), l2) for x in intersect(unique(l1), unique(l2)))
+    end
+end
+
+@test solve(readlines("data/day00_test.txt"); part1=true) == 11
+@test solve(readlines("data/day00_test.txt")) == 31
+
+lines = readlines("data/day00.txt")
+println(solve(lines; part1=true))
+println(solve(lines))
+```
+
+For a fresh day, run `make new N=2`: it copies `src/dayXY.jl` to `src/day02.jl` and creates empty `data/day02.txt` / `data/day02_test.txt`.
+
+## Commands
+
+| Command | What it does |
+|:---|:---|
+| `make setup` | `Pkg.instantiate()` — install dependencies |
+| `make test` | run the utils tests and every day's `@test`s |
+| `make bench` | `@btime` each solution, keep best times/memory, rewrite both tables |
+| `make readme` | regenerate both tables from `bench/results.toml` without measuring |
+| `make new N=2` | scaffold a new day from `src/dayXY.jl` |
+
+Direct equivalent: `julia --project bench/update_benchmarks.jl` (add `--readme` to skip measuring).
+
+## Benchmarking and CI
+
+`.github/workflows/bench.yml` runs on every push to `main` and on manual dispatch. It checks out the private data submodule with a `DATA_REPO_TOKEN` secret, runs `make bench`, and commits `README.md` and `bench/results.toml` back with `contents: write`. Set that secret to a PAT that can read `AdventOfCode2026-data` and write this repo.
+
+Each version file is hashed with SHA256; unchanged files are not re-benchmarked. Every measurement uses `@btime`, and the time and allocation bytes are parsed from that same output line. `bench/results.toml` keeps the lowest time per day and part ever measured; the memory table shows the bytes from that same winning run. Total rows sum the best time of each day.
+
+Times are runner-dependent: only compare values produced on the same runner class.
+
+## Timings
+
+<!-- TIMINGS_START -->
+| Day | Part 1 | Part 2 |
+|:---|:---|:---|
+| 00 (example) | 123.417 μs (`day00.jl`) | 158.750 μs (`day00.jl`) |
+| **Total (best of each day)** | **123.417 μs** | **158.750 μs** |
+<!-- TIMINGS_END -->
+
+## Memory use
+
+The allocation size of the same run that produced the timing above.
+
+<!-- MEMORY_START -->
+| Day | Part 1 | Part 2 |
+|:---|:---|:---|
+| 00 (example) | 260.700 KiB (`day00.jl`) | 346.560 KiB (`day00.jl`) |
+<!-- MEMORY_END -->
+
+## Agent notes
+
+Conventions for humans and agents live in [`AGENTS.md`](./AGENTS.md); update it whenever the workflow changes.

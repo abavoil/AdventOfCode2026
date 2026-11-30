@@ -1,0 +1,44 @@
+name: Benchmarks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      # DATA_REPO_TOKEN: PAT with read access to AdventOfCode2026-data and write
+      # access to this repo (checkout uses it for the private submodule).
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.13'
+      - uses: julia-actions/cache@v2
+
+      - name: Install dependencies
+        run: make setup
+      - name: Run tests
+        run: make test
+      - name: Benchmark and update README
+        run: make bench
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md bench/results.toml
+          if git diff --staged --quiet; then
+            echo "No benchmark changes to commit."
+          else
+            git commit -m "ci: update benchmark results"
+            git push
+          fi
