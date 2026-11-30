@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This is a living document. When a request changes the layout, conventions, commands, or CI, update this file in the same change.
+This is a living document. When a request changes the layout, conventions, commands, or benchmarking, update this file in the same change.
 
 ## Project
 
@@ -22,10 +22,9 @@ Advent of Code 2026 solutions in Julia. Code is public (`AdventOfCode2026`); inp
 - `make readme` — rewrite the tables from `bench/results.toml` without measuring
 - `make new N=2` — scaffold `src/day02.jl` and empty inputs
 
-## CI and results
+## Benchmarking and results
 
-- `.github/workflows/bench.yml` runs on push to `main` and manual dispatch, with `contents: write`, and commits `README.md` + `bench/results.toml` back.
-- The private submodule needs a `DATA_REPO_TOKEN` repository secret (PAT with read access to the data repo and write access here).
+- There is no CI. The user runs `make bench` locally from time to time and commits `README.md` + `bench/results.toml` together.
 - `bench/update_benchmarks.jl` uses `@btime`, SHA256 caching per version, module isolation, and `Base.invokelatest` for Julia 1.12+ world age. Best time and bytes per day/part live in `bench/results.toml`; the memory table uses the same run as the best time.
-- Never hand-edit text between `<!-- TIMINGS_START -->` / `<!-- TIMINGS_END -->` or `<!-- MEMORY_START -->` / `<!-- MEMORY_END -->` — CI regenerates those blocks.
-- Times are only comparable on the same runner class.
+- Never hand-edit text between `<!-- TIMINGS_START -->` / `<!-- TIMINGS_END -->` or `<!-- MEMORY_START -->` / `<!-- MEMORY_END -->` — `make bench` / `make readme` regenerate those blocks.
+- Times are only comparable on the same machine.

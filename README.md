@@ -1,6 +1,5 @@
 # AdventOfCode2026
 
-[![Benchmarks](https://github.com/abavoil/AdventOfCode2026/actions/workflows/bench.yml/badge.svg)](https://github.com/abavoil/AdventOfCode2026/actions/workflows/bench.yml)
 [![Julia](https://img.shields.io/badge/Julia-1.13-9558b3?logo=julia)](https://julialang.org/)
 
 Julia solutions for [Advent of Code 2026](https://adventofcode.com/2026). Code is public; puzzle inputs live in the private [`AdventOfCode2026-data`](https://github.com/abavoil/AdventOfCode2026-data) submodule, so clones need `git clone --recurse-submodules`.
@@ -16,19 +15,18 @@ src/dayXY.jl          template, ignored by the harness
 data/dayNN.txt        real input, used for benchmarking
 data/dayNN_test.txt   sample input, used by @test
 bench/                benchmark harness + persisted best results
-.github/workflows/    CI that benchmarks and rewrites this README
 ```
 
 ## Solution contract
 
 - A solution is any `src/dayNN.jl` or `src/dayNN_anything.jl` — the `_suffix` marks a version, so `day01.jl`, `day01_v2.jl` and `day01_fast.jl` are all valid and compete for the same day's best time.
 - It must define `solve(lines; part1=false)`. With `part1=true` it returns part 1, otherwise part 2.
-- It should `@test` both parts against `data/dayNN_test.txt`. Tests run in `make test` and again when CI loads the file.
+- It should `@test` both parts against `data/dayNN_test.txt`. Tests run in `make test` and again when the benchmark harness loads the file.
 - `data/dayNN.txt` is the measured input. Days without it are skipped.
 
 ## The example: last year's Day 1
 
-`src/day00.jl` is last year's Day 1 kept as a runnable template. It follows the contract above, so CI benchmarks it exactly like any other day:
+`src/day00.jl` is last year's Day 1 kept as a runnable template. It follows the contract above, so `make bench` measures it exactly like any other day:
 
 ```julia
 using Test
@@ -72,13 +70,13 @@ For a fresh day, run `make new N=2`: it copies `src/dayXY.jl` to `src/day02.jl` 
 
 Direct equivalent: `julia --project bench/update_benchmarks.jl` (add `--readme` to skip measuring).
 
-## Benchmarking and CI
+## Benchmarking
 
-`.github/workflows/bench.yml` runs on every push to `main` and on manual dispatch. It checks out the private data submodule with a `DATA_REPO_TOKEN` secret, runs `make bench`, and commits `README.md` and `bench/results.toml` back with `contents: write`. Set that secret to a PAT that can read `AdventOfCode2026-data` and write this repo.
+Run `make bench` whenever you want to refresh the numbers; commit the resulting `README.md` and `bench/results.toml` together. There is no CI — measurements are local.
 
 Each version file is hashed with SHA256; unchanged files are not re-benchmarked. Every measurement uses `@btime`, and the time and allocation bytes are parsed from that same output line. `bench/results.toml` keeps the lowest time per day and part ever measured; the memory table shows the bytes from that same winning run. Total rows sum the best time of each day.
 
-Times are runner-dependent: only compare values produced on the same runner class.
+Times are machine-dependent: only compare values produced on the same machine.
 
 ## Timings
 
@@ -101,4 +99,4 @@ The allocation size of the same run that produced the timing above.
 
 ## Agent notes
 
-Conventions for humans and agents live in [`AGENTS.md`](./AGENTS.md); update it whenever the workflow changes.
+Conventions for humans and agents live in [`AGENTS.md`](./AGENTS.md); update it whenever the conventions change.
