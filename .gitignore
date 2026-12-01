@@ -1,2 +1,9 @@
 *.DS_Store
 *tmp*
+
+# Only dayNN[_suffix].jl solutions belong in src/; everything else is ignored.
+/src/*
+!/src/day[0-9][0-9].jl
+!/src/day[0-9][0-9]_*.jl
+!/src/dayXY.jl
+!/src/utils.jl

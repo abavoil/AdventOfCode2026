@@ -9,6 +9,7 @@ Advent of Code 2026 solutions in Julia. Code is public (`AdventOfCode2026`); inp
 ## Conventions
 
 - Solutions: `src/dayNN.jl`, `src/dayNN_anything.jl` (human) and `ai/dayNN_vM.jl` (agent). The `_suffix` is a version, so all versions of a day compete for the same best time. `src/dayXY.jl` and `ai/dayXY.jl` are templates and are ignored by the harness. `src/day00.jl` is the kept example and is excluded from benchmarks. `ai/AGENTS.md` governs agent-written solutions.
+- `.gitignore` allowlists `src/`: only `dayNN[...].jl`, `dayXY.jl` and `utils.jl` are tracked. Add an explicit `!` line for any new helper in `src/`; unmatched files are silently ignored.
 - API: `solve(lines; part1=false)`. `part1=true` returns part 1; default returns part 2.
 - Inputs: `data/dayNN.txt` (benchmark), `data/dayNN_test.txt` (tests).
 - `src/utils.jl` holds only generic helpers carried over from 2025. Include it from a solution when needed. Its tests are in `test/utils.jl`.
