@@ -9,7 +9,7 @@ function solve(lines; part1=false)
     end
 
     counts = [(x, count(==(x), l)) for x in unique(l)]
-    return prod(map(t -> t[1], sort(counts, by=t -> t[2], rev=part1)[1:3]))
+    return prod(map(t -> t[1], sort(counts; by=t -> t[2], rev=part1)[1:3]))
 end
 
 @test solve(readlines("data/day01_test.txt"); part1=true) == 186276
