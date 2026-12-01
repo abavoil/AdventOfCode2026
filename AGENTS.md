@@ -27,6 +27,7 @@ Advent of Code 2026 solutions in Julia. Code is public (`AdventOfCode2026`); inp
 ## Benchmarking and results
 
 - There is no CI. The user runs `make bench` locally from time to time and commits `README.md` + `bench/results.toml` together.
-- `bench/update_benchmarks.jl` uses `@btime`, SHA256 caching per version, module isolation, and `Base.invokelatest` for Julia 1.12+ world age. Best time and bytes per day/part live in `bench/results.toml`; the memory table uses the same run as the best time.
+- `bench/update_benchmarks.jl` uses `@btime`, SHA256 caching per version, module isolation, and `Base.invokelatest` for Julia 1.12+ world age. Best time and bytes per day/part live in `bench/results.toml`.
+- Both README tables list all versions; the row of the fastest version per day (lowest part 1 + part 2 time) is bolded in both, including the memory table.
 - Never hand-edit text between `<!-- TIMINGS_START -->` / `<!-- TIMINGS_END -->` or `<!-- MEMORY_START -->` / `<!-- MEMORY_END -->` — `make bench` / `make readme` regenerate those blocks.
 - Times are only comparable on the same machine.

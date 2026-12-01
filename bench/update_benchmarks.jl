@@ -102,29 +102,53 @@ end
 format_value(::Val{:time}, best) = BenchmarkTools.prettytime(best["time_ns"])
 format_value(::Val{:memory}, best) = Base.format_bytes(round(Int, best["bytes"]))
 
-function markdown_table(results, kind)
-    out = ["| Day | Part 1 | Part 2 |", "|:---|:---|:---|"]
-    best = get(results, "best", Dict())
-    if isempty(best)
-        return join([out..., "| _No benchmarks yet_ | — | — |"], "\n")
+day_of(file) = (m = match(DAY_RE, file)) === nothing ? nothing : m[1]
+bold_cell(cell, bold) = bold ? "**$cell**" : cell
+
+"Version with the lowest part1 + part2 time; picks the bold row in both tables."
+function fastest_version(versions, day)
+    winner, winner_time = nothing, Inf
+    for (file, record) in versions
+        day_of(file) == day || continue
+        (haskey(record, "part1") && haskey(record, "part2")) || continue
+        total = record["part1"]["time_ns"] + record["part2"]["time_ns"]
+        if total < winner_time
+            winner_time, winner = total, file
+        end
     end
-    totals = [0.0, 0.0]
-    for day in sort(collect(keys(best)))
-        cells = String[]
-        for (i, part) in enumerate(("part1", "part2"))
-            b = get(best[day], part, nothing)
-            if b === nothing
-                push!(cells, "—")
-            else
-                totals[i] += b["time_ns"]
-                push!(cells, "$(format_value(Val(kind), b)) (`$(b["version"])`)")
+    return winner
+end
+
+function markdown_table(results, kind)
+    versions = get(results, "versions", Dict())
+    out = ["| File | Part 1 | Part 2 |", "|:---|:---|:---|"]
+    isempty(versions) && return join([out..., "| _No benchmarks yet_ | — | — |"], "\n")
+
+    days = sort(unique(filter(!isnothing, day_of.(collect(keys(versions))))))
+    for day in days
+        files = sort(filter(f -> day_of(f) == day, collect(keys(versions))))
+        winner = fastest_version(versions, day)
+        for file in files
+            record = versions[file]
+            is_best = file == winner
+            cells = String[]
+            for part in ("part1", "part2")
+                b = get(record, part, nothing)
+                value = b === nothing ? "—" : format_value(Val(kind), b)
+                push!(cells, bold_cell(value, is_best))
+            end
+            push!(out, "| $(bold_cell("[`$file`](src/$file)", is_best)) | $(cells[1]) | $(cells[2]) |")
+        end
+    end
+
+    if kind === :time
+        totals = [0.0, 0.0]
+        for dayvals in values(get(results, "best", Dict()))
+            for (i, part) in enumerate(("part1", "part2"))
+                haskey(dayvals, part) && (totals[i] += dayvals[part]["time_ns"])
             end
         end
-        push!(out, "| $(day == "00" ? "00 (example)" : day) | $(join(cells, " | ")) |")
-    end
-    if kind === :time
-        total_cells = BenchmarkTools.prettytime.(totals)
-        push!(out, "| **Total (best of each day)** | **$(total_cells[1])** | **$(total_cells[2])** |")
+        push!(out, "| **Total (best of each day)** | **$(BenchmarkTools.prettytime(totals[1]))** | **$(BenchmarkTools.prettytime(totals[2]))** |")
     end
     return join(out, "\n")
 end

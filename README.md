@@ -76,27 +76,29 @@ Direct equivalent: `julia --project bench/update_benchmarks.jl` (add `--readme` 
 
 Run `make bench` whenever you want to refresh the numbers; commit the resulting `README.md` and `bench/results.toml` together. There is no CI — measurements are local.
 
-Each version file is hashed with SHA256; unchanged files are not re-benchmarked. Every measurement uses `@btime`, and the time and allocation bytes are parsed from that same output line. `bench/results.toml` keeps the lowest time per day and part ever measured; the memory table shows the bytes from that same winning run. Total rows sum the best time of each day.
+Each version file is hashed with SHA256; unchanged files are not re-benchmarked. Every measurement uses `@btime`, and the time and allocation bytes are parsed from that same output line. Both tables list every version of each day; the row of the fastest version (lowest part 1 + part 2 time) is bold in both tables — the memory table picks the winner by time, not by smallest allocation. `bench/results.toml` keeps the lowest time per day and part ever measured; total rows sum those bests.
 
 Times are machine-dependent: only compare values produced on the same machine.
 
 ## Timings (MacBook Air M2 8GB)
 
 <!-- TIMINGS_START -->
-| Day | Part 1 | Part 2 |
+| File | Part 1 | Part 2 |
 |:---|:---|:---|
-| 01 | 5.312 μs (`day01_sparse.jl`) | 5.618 μs (`day01_sparse.jl`) |
+| [`day01_dense.jl`](src/day01_dense.jl) | 92.333 μs | 92.333 μs |
+| **[`day01_sparse.jl`](src/day01_sparse.jl)** | **5.312 μs** | **5.618 μs** |
 | **Total (best of each day)** | **5.312 μs** | **5.618 μs** |
 <!-- TIMINGS_END -->
 
 ## Memory use
 
-The allocation size of the same run that produced the timing above.
+Allocations from the same runs as the timings above; the bold row is that same fastest version.
 
 <!-- MEMORY_START -->
-| Day | Part 1 | Part 2 |
+| File | Part 1 | Part 2 |
 |:---|:---|:---|
-| 01 | 8.080 KiB (`day01_sparse.jl`) | 8.080 KiB (`day01_sparse.jl`) |
+| [`day01_dense.jl`](src/day01_dense.jl) | 59.470 KiB | 59.470 KiB |
+| **[`day01_sparse.jl`](src/day01_sparse.jl)** | **8.080 KiB** | **8.080 KiB** |
 <!-- MEMORY_END -->
 
 ## Agent notes
