@@ -13,6 +13,8 @@ const ROOT = normpath(@__DIR__, "..")
                      joinpath(ROOT, "data", "day$(day).txt"))) || continue
         @testset "$file" begin
             mod = Module()
+            # A bare Module has no `include`; solutions use it to load src/utils.jl.
+            Core.eval(mod, :(include(path::AbstractString) = Base.include($mod, path)))
             Base.include(mod, joinpath(ROOT, "src", file))
         end
     end

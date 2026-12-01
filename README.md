@@ -85,8 +85,8 @@ Times are machine-dependent: only compare values produced on the same machine.
 <!-- TIMINGS_START -->
 | Day | Part 1 | Part 2 |
 |:---|:---|:---|
-| 01 | 116.667 μs (`day01.jl`) | 113.833 μs (`day01.jl`) |
-| **Total (best of each day)** | **116.667 μs** | **113.833 μs** |
+| 01 | 5.312 μs (`day01_sparse.jl`) | 5.618 μs (`day01_sparse.jl`) |
+| **Total (best of each day)** | **5.312 μs** | **5.618 μs** |
 <!-- TIMINGS_END -->
 
 ## Memory use
@@ -96,7 +96,7 @@ The allocation size of the same run that produced the timing above.
 <!-- MEMORY_START -->
 | Day | Part 1 | Part 2 |
 |:---|:---|:---|
-| 01 | 59.470 KiB (`day01.jl`) | 59.470 KiB (`day01.jl`) |
+| 01 | 8.080 KiB (`day01_sparse.jl`) | 8.080 KiB (`day01_sparse.jl`) |
 <!-- MEMORY_END -->
 
 ## Agent notes

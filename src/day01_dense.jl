@@ -21,6 +21,3 @@ end
 lines = readlines("data/day01.txt")
 println(solve(lines; part1=true))
 println(solve(lines))
-
-@profview @btime solve($lines; part1=true)
-@profview @btime solve($lines)

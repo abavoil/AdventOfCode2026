@@ -1,21 +1,32 @@
 
 [best.01.part1]
-bytes = 60897.28
-time_ns = 116667.0
-version = "day01.jl"
+bytes = 8273.92
+time_ns = 5312.0
+version = "day01_sparse.jl"
 
 [best.01.part2]
-bytes = 60897.28
-time_ns = 113833.0
-version = "day01.jl"
+bytes = 8273.92
+time_ns = 5618.0
+version = "day01_sparse.jl"
 
-[versions."day01.jl"]
-sha = "4266d4bc73095c5bac601371bf048593c0419bf56d424bd327a6fda1111bda09"
+[versions."day01_dense.jl"]
+sha = "9985baf171b0649d331149f2ee913674f12f7857f6bf37247cbdb96e1b3a5b6d"
 
-    [versions."day01.jl".part1]
+    [versions."day01_dense.jl".part1]
     bytes = 60897.28
-    time_ns = 116667.0
+    time_ns = 92333.0
 
-    [versions."day01.jl".part2]
+    [versions."day01_dense.jl".part2]
     bytes = 60897.28
-    time_ns = 113833.0
+    time_ns = 92333.0
+
+[versions."day01_sparse.jl"]
+sha = "a89c84384796c7cd2c0b59178dca28795af195d2c9a1009ff95d1c5281323451"
+
+    [versions."day01_sparse.jl".part1]
+    bytes = 8273.92
+    time_ns = 5312.0
+
+    [versions."day01_sparse.jl".part2]
+    bytes = 8273.92
+    time_ns = 5618.0

@@ -66,6 +66,8 @@ function bench_file(file)
     lines = readlines(datafile)
     mod = Module()
     Core.eval(mod, :(println(args...) = nothing))
+    # A bare Module has no `include`; solutions use it to load src/utils.jl.
+    Core.eval(mod, :(include(path::AbstractString) = Base.include($mod, path)))
     try
         Base.include(mod, joinpath(SRC_DIR, file))
         solve_fn = Core.eval(mod, :solve)
