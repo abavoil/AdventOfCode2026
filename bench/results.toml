@@ -1,3 +1,21 @@
-[best]
 
-[versions]
+[best.01.part1]
+bytes = 60897.28
+time_ns = 116667.0
+version = "day01.jl"
+
+[best.01.part2]
+bytes = 60897.28
+time_ns = 113833.0
+version = "day01.jl"
+
+[versions."day01.jl"]
+sha = "4266d4bc73095c5bac601371bf048593c0419bf56d424bd327a6fda1111bda09"
+
+    [versions."day01.jl".part1]
+    bytes = 60897.28
+    time_ns = 116667.0
+
+    [versions."day01.jl".part2]
+    bytes = 60897.28
+    time_ns = 113833.0

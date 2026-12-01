@@ -63,6 +63,7 @@ For a fresh day, run `make new N=2`: it copies `src/dayXY.jl` to `src/day02.jl` 
 
 | Command | What it does |
 |:---|:---|
+| `make` | default: same as `make bench` |
 | `make setup` | `Pkg.instantiate()` — install dependencies |
 | `make test` | run the utils tests and every day's `@test`s |
 | `make bench` | `@btime` each solution, keep best times/memory, rewrite both tables |
@@ -79,12 +80,13 @@ Each version file is hashed with SHA256; unchanged files are not re-benchmarked.
 
 Times are machine-dependent: only compare values produced on the same machine.
 
-## Timings
+## Timings (MacBook Air M2 8GB)
 
 <!-- TIMINGS_START -->
 | Day | Part 1 | Part 2 |
 |:---|:---|:---|
-| _No benchmarks yet_ | — | — |
+| 01 | 116.667 μs (`day01.jl`) | 113.833 μs (`day01.jl`) |
+| **Total (best of each day)** | **116.667 μs** | **113.833 μs** |
 <!-- TIMINGS_END -->
 
 ## Memory use
@@ -94,7 +96,7 @@ The allocation size of the same run that produced the timing above.
 <!-- MEMORY_START -->
 | Day | Part 1 | Part 2 |
 |:---|:---|:---|
-| _No benchmarks yet_ | — | — |
+| 01 | 59.470 KiB (`day01.jl`) | 59.470 KiB (`day01.jl`) |
 <!-- MEMORY_END -->
 
 ## Agent notes

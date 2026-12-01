@@ -17,6 +17,7 @@ Advent of Code 2026 solutions in Julia. Code is public (`AdventOfCode2026`); inp
 
 ## Commands
 
+- `make` — default goal is `bench`
 - `make setup` — `Pkg.instantiate()`
 - `make test` — utils tests plus every day's `@test`s
 - `make bench` — benchmark all changed solutions and rewrite the README tables
