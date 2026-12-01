@@ -1,0 +1,78 @@
+# Formatter config for the Julia VS Code extension (Format Document / Format Selection).
+# The extension reads JuliaFormat.toml, NOT JuliaFormatter.jl's .JuliaFormatter.toml.
+# Defaults are left commented so you can flip a single option quickly.
+# https://www.julia-vscode.org/docs/stable/userguide/formatter/
+
+style = "default"
+# style = "minimal"   # used by the extension when `style` is omitted
+# style = "yas"
+# style = "blue"
+# style = "sciml"
+# style = "runic"     # accepts no [options]
+
+# exclude = ["gen/**"]  # globs relative to this file; excluded files are left alone
+
+[options]
+# --- indentation and line width ---
+# indent = 4
+indent = 2
+# margin = 92
+margin = 999
+
+# --- whitespace ---
+# whitespace_typedefs = false
+# whitespace_ops_in_indices = false
+# whitespace_in_kwargs = true
+whitespace_in_kwargs = false
+# align_matrix = false
+
+# --- vertical alignment ---
+# align_struct_field = false
+align_struct_field = true
+# align_assignment = false
+align_assignment = true
+# align_conditional = false
+align_conditional = true
+# align_pair_arrow = false
+align_pair_arrow = true
+
+# --- layout ---
+# always_for_in = false
+always_for_in = true
+# for_in_replacement = "in"
+# join_lines_based_on_source = false
+join_lines_based_on_source = true
+# remove_extra_newlines = false
+# normalize_line_endings = "auto"
+normalize_line_endings = "unix"
+# preserve_single_line_blocks = false
+# separate_kwargs_with_semicolon = false
+separate_kwargs_with_semicolon = true
+# trailing_comma = true
+# trailing_comma = "nothing"
+# trailing_zero = true
+# indent_submodule = false
+# max_iterations = 1
+
+# --- syntax changes (off by default) ---
+# always_use_return = false
+# annotate_untyped_fields_with_any = true
+# conditional_to_if = false
+# disallow_single_arg_nesting = false
+# enforce_triplequoted_docstrings = true
+# force_long_function_def = false
+# format_docstrings = false
+# import_to_using = false
+# indent_binary_continuations = false
+# long_to_short_function_def = false
+# pipe_to_function_call = false
+# short_circuit_to_if = false
+# short_to_long_function_def = false
+# surround_whereop_typeparameters = true
+# transform_syntax_in_macros = false
+# variable_call_indent = []
+# yas_style_nesting = false
+# v2_stable_multiline_strings = false
+# sciml_margin_overrun = 20
+
+# verbose = true  # jlfmt reporting flag, not a VS Code formatting option

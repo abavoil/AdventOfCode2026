@@ -12,6 +12,7 @@ Advent of Code 2026 solutions in Julia. Code is public (`AdventOfCode2026`); inp
 - API: `solve(lines; part1=false)`. `part1=true` returns part 1; default returns part 2.
 - Inputs: `data/dayNN.txt` (benchmark), `data/dayNN_test.txt` (tests).
 - `src/utils.jl` holds only generic helpers carried over from 2025. Include it from a solution when needed. Its tests are in `test/utils.jl`.
+- Formatting: `JuliaFormat.toml` at the root governs VS Code Format Document/Selection. The extension does not read `.JuliaFormatter.toml`; keep all options there (with defaults commented) so they are easy to toggle.
 - Keep solutions self-contained; do not add dependencies without updating `Project.toml` and committing `Manifest.toml`.
 
 ## Commands
