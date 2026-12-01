@@ -18,7 +18,6 @@ const RESULTS_FILE = joinpath(@__DIR__, "results.toml")
 
 const DAY_RE = r"^day(\d{2})(?:_.*)?\.jl$"
 const EXCLUDED_DAYS = Set(["00"])  # day00.jl is the kept example, not a puzzle
-const EXCLUDED_FILES = Set(["day01DAVID.jl"])  # different API; never benchmarked
 const TIMINGS_OPEN = "<!-- TIMINGS_START -->"
 const TIMINGS_CLOSE = "<!-- TIMINGS_END -->"
 const MEMORY_OPEN = "<!-- MEMORY_START -->"
@@ -38,7 +37,6 @@ function target_files()
     for dir in ("src", "ai")
         isdir(joinpath(ROOT, dir)) || continue
         for f in readdir(joinpath(ROOT, dir))
-            f in EXCLUDED_FILES && continue
             m = match(DAY_RE, f)
             (m !== nothing && !(m[1] in EXCLUDED_DAYS)) || continue
             push!(files, "$dir/$f")

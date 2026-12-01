@@ -8,7 +8,6 @@ const ROOT = normpath(@__DIR__, "..")
     for dir in ("src", "ai")
         isdir(joinpath(ROOT, dir)) || continue
         for file in sort(readdir(joinpath(ROOT, dir)))
-            file == "day01DAVID.jl" && continue  # different API; never benchmarked
             m = match(r"^day(\d{2})(?:_.*)?\.jl$", file)
             m === nothing && continue
             day = m[1]
