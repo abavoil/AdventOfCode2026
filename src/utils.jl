@@ -1,11 +1,11 @@
 # Generic helpers carried over from AdventOfCode2025.
 # Include with `include("utils.jl")` from a solution in src/.
 
-"Parse an integer from bytes/codeunits: `parse_int(UInt8, codeunits(\"123\")) == 0x7b`."
+"""Parse an integer from bytes/codeunits: `parse_int(UInt8, codeunits("123")) == 0x7b`."""
 function parse_int(::Type{T}, bytes; base::T=T(10)) where {T}
     n = zero(T)
     for byte in bytes
-        n = base * n + byte - 0x30
+        n = base * n + byte - UInt8('0')
     end
     return n
 end
