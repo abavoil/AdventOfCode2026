@@ -3,16 +3,19 @@ using Test
 include("utils.jl")
 
 function solve(lines; part1=false)
-    n = length(lines)
-    l = Vector{Int}(undef, n)
-
-    for (i, line) in enumerate(lines)
-        l[i] = parse_int(codeunits(line))
+    occurences = zeros(Int, 1000)
+    for line in lines
+        occurences[parse_int(codeunits(line))] += 1
     end
 
+    by = if part1
+        identity
+    else
+        x -> iszero(x) ? length(lines) : x
+    end
 
-    counts = [(x, count(==(x), l)) for x in unique(l)]
-    return prod(map(t -> t[1], sort(counts; by=t -> t[2], rev=part1)[1:3]))
+    numbers = partialsortperm(occurences, 1:3; by, rev=part1)
+    return prod(numbers)
 end
 
 @test solve(readlines("data/day01_test.txt"); part1=true) == 186276

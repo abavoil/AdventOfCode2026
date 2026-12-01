@@ -9,9 +9,9 @@ function solve(lines; part1=false)
     end
 
     compare = if part1
-        (x, y) -> isless(y, x)
+        (x, y) -> x > y
     else
-        (x, y) -> isless(x, y)
+        (x, y) -> x < y
     end
 
     num1 = num2 = num3 = 0

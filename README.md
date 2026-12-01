@@ -85,9 +85,10 @@ Times are machine-dependent: only compare values produced on the same machine.
 <!-- TIMINGS_START -->
 | File | Part 1 | Part 2 |
 |:---|:---|:---|
-| [`day01_dense.jl`](src/day01_dense.jl) | 92.333 μs | 92.333 μs |
-| **[`day01_sparse.jl`](src/day01_sparse.jl)** | **5.312 μs** | **5.618 μs** |
-| **Total (best of each day)** | **5.312 μs** | **5.618 μs** |
+| [`day01_dense.jl`](src/day01_dense.jl) | 7.017 μs | 8.972 μs |
+| **[`day01_sparse.jl`](src/day01_sparse.jl)** | **5.312 μs** | **5.597 μs** |
+| [`day01_strings.jl`](src/day01_strings.jl) | 5.465 μs | 5.771 μs |
+| **Total (best of each day)** | **5.312 μs** | **5.597 μs** |
 <!-- TIMINGS_END -->
 
 ## Memory use
@@ -97,8 +98,9 @@ Allocations from the same runs as the timings above; the bold row is that same f
 <!-- MEMORY_START -->
 | File | Part 1 | Part 2 |
 |:---|:---|:---|
-| [`day01_dense.jl`](src/day01_dense.jl) | 59.470 KiB | 59.470 KiB |
+| [`day01_dense.jl`](src/day01_dense.jl) | 24.330 KiB | 24.420 KiB |
 | **[`day01_sparse.jl`](src/day01_sparse.jl)** | **8.080 KiB** | **8.080 KiB** |
+| [`day01_strings.jl`](src/day01_strings.jl) | 8.120 KiB | 8.120 KiB |
 <!-- MEMORY_END -->
 
 ## Agent notes
