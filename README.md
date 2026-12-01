@@ -79,9 +79,20 @@ Direct equivalent: `julia --project bench/update_benchmarks.jl` (add `--readme` 
 
 Run `make bench` whenever you want to refresh the numbers; commit the resulting `README.md` and `bench/results.toml` together. There is no CI — measurements are local.
 
-Each version file in `src/` and `ai/` is hashed with SHA256; unchanged files are not re-benchmarked. Every measurement uses `@btime`, and the time and allocation bytes are parsed from that same output line. Both tables list every version of each day; the row of the fastest version (lowest part 1 + part 2 time) is bold in both tables — the memory table picks the winner by time, not by smallest allocation. `bench/results.toml` keeps the lowest time per day and part ever measured; total rows sum those bests. The Best runs section at the end keeps only those fastest runs and their memory.
+Each version file in `src/` and `ai/` is hashed with SHA256; unchanged files are not re-benchmarked. Every measurement uses `@btime`, and the time and allocation bytes are parsed from that same output line. Both tables list every version of each day; the row of the fastest version (lowest part 1 + part 2 time) is bold in both tables — the memory table picks the winner by time, not by smallest allocation. `bench/results.toml` keeps the lowest time per day and part ever measured; total rows sum those bests. The Best runs section just below keeps only those fastest runs and their memory.
 
 Times are machine-dependent: only compare values produced on the same machine.
+
+## Best runs
+
+Only the fastest run of each day and part, with the memory measured in that same run.
+
+<!-- BEST_START -->
+| Day | Part | Time | Memory | Version |
+|:---|:---|:---|:---|:---|
+| 01 | 1 | 5.312 μs | 8.080 KiB | [`day01_sparse.jl`](src/day01_sparse.jl) |
+| 01 | 2 | 5.597 μs | 8.080 KiB | [`day01_sparse.jl`](src/day01_sparse.jl) |
+<!-- BEST_END -->
 
 ## Timings (MacBook Air M2 8GB)
 
@@ -111,14 +122,3 @@ Conventions for humans and agents live in [`AGENTS.md`](./AGENTS.md); update it 
 ## AI solutions
 
 `ai/` holds agent-written versions. Human versions in `src/` stay untouched; agents read all of them, keep several `dayNN_vM.jl` files, and iterate on their own designs. Rules and required skills live in [`ai/AGENTS.md`](./ai/AGENTS.md).
-
-## Best runs
-
-Only the fastest run of each day and part, with the memory measured in that same run.
-
-<!-- BEST_START -->
-| Day | Part | Time | Memory | Version |
-|:---|:---|:---|:---|:---|
-| 01 | 1 | 5.312 μs | 8.080 KiB | [`day01_sparse.jl`](src/day01_sparse.jl) |
-| 01 | 2 | 5.597 μs | 8.080 KiB | [`day01_sparse.jl`](src/day01_sparse.jl) |
-<!-- BEST_END -->
