@@ -3,7 +3,7 @@ JULIA ?= julia
 JULIA_FLAGS ?= --project=.
 DAY := $(shell printf '%02d' $(N))
 
-.PHONY: setup test bench readme new
+.PHONY: setup test bench readme new ai
 
 setup:
 	$(JULIA) $(JULIA_FLAGS) -e 'using Pkg; Pkg.instantiate()'
@@ -22,3 +22,9 @@ new:
 	cp src/dayXY.jl src/day$(DAY).jl
 	touch data/day$(DAY)_test.txt data/day$(DAY).txt
 	@echo "Created src/day$(DAY).jl and empty data inputs."
+
+ai:
+	@test -n "$(N)" || (echo "usage: make ai N=1" && exit 1)
+	cp ai/dayXY.jl ai/day$(DAY)_v1.jl
+	@for f in data/day$(DAY).txt data/day$(DAY)_test.txt; do test -e "$$f" || touch "$$f"; done
+	@echo "Created ai/day$(DAY)_v1.jl."

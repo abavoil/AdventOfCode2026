@@ -1,5 +1,5 @@
-# Discovers `dayNN[_anything].jl`, benchmarks `solve(lines; part1=...)` with @btime,
-# keeps the best time/memory per day and part, and regenerates the README tables.
+# Discovers `dayNN[_anything].jl` in src/ and ai/, benchmarks `solve(lines; part1=...)`
+# with @btime, keeps the best time/memory per day and part, and regenerates the README tables.
 # Adapted from AdventOfCode2025/update_benchmarks.jl: SHA256 caching avoids
 # re-benchmarking unchanged files; best results are persisted in results.toml so
 # they survive source changes, and the memory cell comes from the winning run.
@@ -12,17 +12,19 @@ using TOML
 using SHA
 
 const ROOT = normpath(@__DIR__, "..")
-const SRC_DIR = joinpath(ROOT, "src")
 const DATA_DIR = joinpath(ROOT, "data")
 const README_FILE = joinpath(ROOT, "README.md")
 const RESULTS_FILE = joinpath(@__DIR__, "results.toml")
 
 const DAY_RE = r"^day(\d{2})(?:_.*)?\.jl$"
 const EXCLUDED_DAYS = Set(["00"])  # day00.jl is the kept example, not a puzzle
+const EXCLUDED_FILES = Set(["day01DAVID.jl"])  # different API; never benchmarked
 const TIMINGS_OPEN = "<!-- TIMINGS_START -->"
 const TIMINGS_CLOSE = "<!-- TIMINGS_END -->"
 const MEMORY_OPEN = "<!-- MEMORY_START -->"
 const MEMORY_CLOSE = "<!-- MEMORY_END -->"
+const BEST_OPEN = "<!-- BEST_START -->"
+const BEST_CLOSE = "<!-- BEST_END -->"
 
 const TIME_MULT = Dict("ns" => 1.0, "μs" => 1e3, "µs" => 1e3, "ms" => 1e6, "s" => 1e9)
 const MEM_MULT = Dict("bytes" => 1.0, "KiB" => 1024.0, "MiB" => 1024.0^2, "GiB" => 1024.0^3)
@@ -30,10 +32,17 @@ const BTIME_RE = r"([\d.]+)\s*(ns|μs|µs|ms|s)\s+\(\d+\s+allocations?:\s*([\d.]
 
 sha256_file(path) = bytes2hex(open(sha256, path))
 
+"Version keys are repo-relative paths so src/ and ai/ versions cannot collide."
 function target_files()
-    files = filter(readdir(SRC_DIR)) do f
-        m = match(DAY_RE, f)
-        return m !== nothing && !(m[1] in EXCLUDED_DAYS)
+    files = String[]
+    for dir in ("src", "ai")
+        isdir(joinpath(ROOT, dir)) || continue
+        for f in readdir(joinpath(ROOT, dir))
+            f in EXCLUDED_FILES && continue
+            m = match(DAY_RE, f)
+            (m !== nothing && !(m[1] in EXCLUDED_DAYS)) || continue
+            push!(files, "$dir/$f")
+        end
     end
     return sort(files)
 end
@@ -59,7 +68,8 @@ function measure(f, lines, part1::Bool)
 end
 
 function bench_file(file)
-    day = match(DAY_RE, file)[1]
+    day = day_of(file)
+    isnothing(day) && return nothing
     datafile = joinpath(DATA_DIR, "day$(day).txt")
     isfile(datafile) || return nothing
 
@@ -69,7 +79,7 @@ function bench_file(file)
     # A bare Module has no `include`; solutions use it to load src/utils.jl.
     Core.eval(mod, :(include(path::AbstractString) = Base.include($mod, path)))
     try
-        Base.include(mod, joinpath(SRC_DIR, file))
+        Base.include(mod, joinpath(ROOT, file))
         solve_fn = Core.eval(mod, :solve)
         t1, b1 = measure(solve_fn, lines, true)
         t2, b2 = measure(solve_fn, lines, false)
@@ -102,7 +112,7 @@ end
 format_value(::Val{:time}, best) = BenchmarkTools.prettytime(best["time_ns"])
 format_value(::Val{:memory}, best) = Base.format_bytes(round(Int, best["bytes"]))
 
-day_of(file) = (m = match(DAY_RE, file)) === nothing ? nothing : m[1]
+day_of(file) = (m = match(DAY_RE, basename(file))) === nothing ? nothing : m[1]
 bold_cell(cell, bold) = bold ? "**$cell**" : cell
 
 "Version with the lowest part1 + part2 time; picks the bold row in both tables."
@@ -137,7 +147,7 @@ function markdown_table(results, kind)
                 value = b === nothing ? "—" : format_value(Val(kind), b)
                 push!(cells, bold_cell(value, is_best))
             end
-            push!(out, "| $(bold_cell("[`$file`](src/$file)", is_best)) | $(cells[1]) | $(cells[2]) |")
+            push!(out, "| $(bold_cell("[`$file`]($file)", is_best)) | $(cells[1]) | $(cells[2]) |")
         end
     end
 
@@ -149,6 +159,38 @@ function markdown_table(results, kind)
             end
         end
         push!(out, "| **Total (best of each day)** | **$(BenchmarkTools.prettytime(totals[1]))** | **$(BenchmarkTools.prettytime(totals[2]))** |")
+    end
+    return join(out, "\n")
+end
+
+"Old results stored bare filenames; resolve them to the folder that still has the file."
+function version_link(version)
+    isempty(version) && return "—"
+    path = if isfile(joinpath(ROOT, version))
+        version
+    elseif isfile(joinpath(ROOT, "src", version))
+        "src/$version"
+    elseif isfile(joinpath(ROOT, "ai", version))
+        "ai/$version"
+    else
+        version
+    end
+    return "[`$version`]($path)"
+end
+
+"Only the fastest run of each day and part, with allocations from that same run."
+function best_runs_table(results)
+    out = ["| Day | Part | Time | Memory | Version |", "|:---|:---|:---|:---|:---|"]
+    best = get(results, "best", Dict())
+    isempty(best) && return join([out..., "| _No benchmarks yet_ | — | — | — | — |"], "\n")
+    for day in sort(collect(keys(best)))
+        for (i, part) in enumerate(("part1", "part2"))
+            b = get(best[day], part, nothing)
+            b === nothing && continue
+            link = version_link(get(b, "version", ""))
+            push!(out, "| $day | $i | $(BenchmarkTools.prettytime(b["time_ns"])) | " *
+                        "$(Base.format_bytes(round(Int, b["bytes"]))) | $link |")
+        end
     end
     return join(out, "\n")
 end
@@ -167,7 +209,7 @@ function main()
         versions = get(results, "versions", Dict{String,Any}())
         files = target_files()
         for file in files
-            sha = sha256_file(joinpath(SRC_DIR, file))
+            sha = sha256_file(joinpath(ROOT, file))
             cached = get(versions, file, nothing)
             if cached !== nothing && get(cached, "sha", "") == sha &&
                haskey(cached, "part1") && haskey(cached, "part2")
@@ -195,9 +237,8 @@ function main()
         end
         for file in files
             haskey(versions, file) || continue
-            m = match(DAY_RE, file)
-            m === nothing && continue
-            day = m[1]
+            day = day_of(file)
+            isnothing(day) && continue
             haskey(best, day) || (best[day] = Dict{String,Any}())
             record!(best[day], file, versions[file])
         end
@@ -208,6 +249,7 @@ function main()
     content = isfile(README_FILE) ? read(README_FILE, String) : ""
     content = replace_block(content, TIMINGS_OPEN, TIMINGS_CLOSE, markdown_table(results, :time))
     content = replace_block(content, MEMORY_OPEN, MEMORY_CLOSE, markdown_table(results, :memory))
+    content = replace_block(content, BEST_OPEN, BEST_CLOSE, best_runs_table(results))
     write(README_FILE, content)
     println("README.md updated.")
 end

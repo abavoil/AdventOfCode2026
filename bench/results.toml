@@ -9,35 +9,24 @@ bytes = 8273.92
 time_ns = 5597.0
 version = "day01_sparse.jl"
 
-[versions."day01_dense.jl"]
-sha = "c22ff9dacb13356f622f488fc558acf154ecdbe6dba3fe4d604cbfac08511bd7"
+[versions."src/day01_dense.jl"]
+sha = "f9b62c349d569ddde4ba47cba5531839958f29d013556200b6dcd0ee3201b9de"
 
-    [versions."day01_dense.jl".part1]
+    [versions."src/day01_dense.jl".part1]
     bytes = 24913.92
-    time_ns = 7017.0
+    time_ns = 7156.0
 
-    [versions."day01_dense.jl".part2]
+    [versions."src/day01_dense.jl".part2]
     bytes = 25006.08
-    time_ns = 8972.0
+    time_ns = 9000.0
 
-[versions."day01_sparse.jl"]
-sha = "71f8f544a97438abc82ecdb402a70b153c0c6a3a328a383046bbaf095e65f65f"
+[versions."src/day01_sparse.jl"]
+sha = "eefffe50e67c37678bafd950b40dda248e2ba4e7d4920389984f6a3dcabcf163"
 
-    [versions."day01_sparse.jl".part1]
+    [versions."src/day01_sparse.jl".part1]
     bytes = 8273.92
     time_ns = 5312.0
 
-    [versions."day01_sparse.jl".part2]
+    [versions."src/day01_sparse.jl".part2]
     bytes = 8273.92
-    time_ns = 5597.0
-
-[versions."day01_strings.jl"]
-sha = "765299113064a87eb3e89f55cad20e1f518cb4bc36b3eab572e913315e4951ce"
-
-    [versions."day01_strings.jl".part1]
-    bytes = 8314.88
-    time_ns = 5465.0
-
-    [versions."day01_strings.jl".part2]
-    bytes = 8314.88
-    time_ns = 5771.0
+    time_ns = 5618.0
