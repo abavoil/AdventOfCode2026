@@ -1,3 +1,9 @@
 [submodule "data"]
 	path = data
 	url = https://github.com/abavoil/AdventOfCode2026-data.git
+[submodule "ai/encyclopedia/AdventOfCode2024"]
+	path = ai/encyclopedia/AdventOfCode2024
+	url = https://github.com/abavoil/AdventOfCode2024.git
+[submodule "ai/encyclopedia/AdventOfCode2025"]
+	path = ai/encyclopedia/AdventOfCode2025
+	url = https://github.com/abavoil/AdventOfCode2025.git

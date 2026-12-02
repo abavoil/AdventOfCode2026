@@ -1,6 +1,7 @@
 using Test
 
 include("utils.jl")
+include("bench_tables.jl")
 
 const ROOT = normpath(@__DIR__, "..")
 

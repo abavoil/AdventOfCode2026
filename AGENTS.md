@@ -8,11 +8,12 @@ Advent of Code 2026 solutions in Julia. Code is public (`AdventOfCode2026`); inp
 
 ## Conventions
 
-- Solutions: `src/dayNN.jl`, `src/dayNN_anything.jl` (human) and `ai/dayNN_vM.jl` (agent). The `_suffix` is a version, so all versions of a day compete for the same best time. `src/dayXY.jl` and `ai/dayXY.jl` are templates and are ignored by the harness. `src/day00.jl` is the kept example and is excluded from benchmarks. `ai/AGENTS.md` governs agent-written solutions.
+- Solutions: `src/dayNN.jl`, `src/dayNN_anything.jl` (human) and `ai/dayNN_vM.jl` (agent). The `_suffix` is a version, so all versions of a day compete for the same best time. `src/dayXY.jl` and `ai/dayXY.jl` are templates and are ignored by the harness; scaffolds copy them, replace `dayXY`, and strip the `# Template for ...` line from the copy. `src/day00.jl` is the kept example and is excluded from benchmarks. `ai/AGENTS.md` governs agent-written solutions.
 - `.gitignore` allowlists `src/`: only `dayNN[...].jl`, `dayXY.jl` and `utils.jl` are tracked. Add an explicit `!` line for any new helper in `src/`; unmatched files are silently ignored.
-- API: `solve(lines; part1=false)`. `part1=true` returns part 1; default returns part 2.
+- API: `solve(lines; part1=false)`. `part1=true` returns part 1; default returns part 2. Either part may be unimplemented: in the other branch call `throw_not_implemented(part1)` (`part1 || ...` for a part-1-only file, `part1 && ...` for a part-2-only file).
 - Inputs: `data/dayNN.txt` (benchmark), `data/dayNN_test.txt` (tests).
-- `src/utils.jl` holds only generic helpers carried over from 2025. Include it from a solution when needed. Its tests are in `test/utils.jl`.
+- `src/utils.jl` holds functions that prove useful for multiple days. Include it from a solution when needed. Its tests are in `test/utils.jl`.
+- `ai/encyclopedia/` is a local reference library of prior-year solutions: read-only git submodules (like `data`) of the 2024 and 2025 repos (`AdventOfCode2024/`, `AdventOfCode2025/`). They are registered in `.gitmodules` and tracked as gitlinks; only `INDEX.md` and `AGENTS.md` are ordinary tracked files. Agents brainstorm first, then consult the index before reading current-year `src/` solutions; details in `ai/encyclopedia/AGENTS.md`.
 - Formatting: `JuliaFormat.toml` at the root governs VS Code Format Document/Selection. The extension does not read `.JuliaFormatter.toml`; keep all options there (with defaults commented) so they are easy to toggle.
 - Keep solutions self-contained; do not add dependencies without updating `Project.toml` and committing `Manifest.toml`.
 
@@ -30,6 +31,6 @@ Advent of Code 2026 solutions in Julia. Code is public (`AdventOfCode2026`); inp
 
 - There is no CI. The user runs `make bench` locally from time to time and commits `README.md` + `bench/results.toml` together.
 - `bench/update_benchmarks.jl` uses `@btime`, SHA256 caching per version, module isolation, and `Base.invokelatest` for Julia 1.12+ world age. Best time and bytes per day/part live in `bench/results.toml`.
-- Both README tables list all versions; the row of the fastest version per day (lowest part 1 + part 2 time) is bolded in both, including the memory table.
+- Both README tables list all versions; the row of the fastest version per day that completes both parts (lowest part 1 + part 2 time) is bolded in both, including the memory table. A missing part shows `—` and per-part bests may come from different files.
 - Never hand-edit text between `<!-- TIMINGS_START -->` / `<!-- TIMINGS_END -->`, `<!-- MEMORY_START -->` / `<!-- MEMORY_END -->`, or `<!-- BEST_START -->` / `<!-- BEST_END -->` — `make bench` / `make readme` regenerate those blocks.
 - Times are only comparable on the same machine.

@@ -1,6 +1,8 @@
 using Test
 
 # Template for a new day: copy to `dayNN.jl` and fill in the two parts.
+# Solving only one part? In the other branch call
+# `part1 || throw_not_implemented(part1)` (or `part1 && ...` for part 2 only).
 function solve(lines; part1=false)
     return 0
 end

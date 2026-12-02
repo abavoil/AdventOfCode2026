@@ -1,4 +1,4 @@
-# Generic helpers carried over from AdventOfCode2025.
+# Helpers useful across multiple days.
 # Include with `include("utils.jl")` from a solution in src/.
 
 """Parse an integer from bytes/codeunits: `parse_int(UInt8, codeunits("123")) == 0x7b`."""
@@ -43,3 +43,12 @@ function gospers_hack(n::Integer)
     r = n + c
     return (((r ⊻ n) >> 2) ÷ c) | r
 end
+
+"""
+    throw_not_implemented(part1::Bool)
+
+Signal an unimplemented part from a one-part solution: a part-1-only file calls
+`part1 || throw_not_implemented(part1)`, a part-2-only file calls
+`part1 && throw_not_implemented(part1)`.
+"""
+throw_not_implemented(part1::Bool) = error("part $(part1 ? 1 : 2) not implemented")

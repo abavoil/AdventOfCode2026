@@ -65,6 +65,9 @@ function measure(f, lines, part1::Bool)
     return parse_btime(read(pipe.out, String))
 end
 
+"True for the sentinel thrown by `throw_not_implemented`."
+is_not_implemented(e) = e isa ErrorException && occursin("not implemented", e.msg)
+
 function bench_file(file)
     day = day_of(file)
     isnothing(day) && return nothing
@@ -76,18 +79,26 @@ function bench_file(file)
     Core.eval(mod, :(println(args...) = nothing))
     # A bare Module has no `include`; solutions use it to load src/utils.jl.
     Core.eval(mod, :(include(path::AbstractString) = Base.include($mod, path)))
+    solve_fn = nothing
     try
         Base.include(mod, joinpath(ROOT, file))
         solve_fn = Core.eval(mod, :solve)
-        t1, b1 = measure(solve_fn, lines, true)
-        t2, b2 = measure(solve_fn, lines, false)
-        all(isfinite, (t1, b1, t2, b2)) || return nothing
-        return (part1 = Dict("time_ns" => t1, "bytes" => b1),
-                part2 = Dict("time_ns" => t2, "bytes" => b2))
     catch e
-        @warn "Could not benchmark $file" exception = e
+        is_not_implemented(e) || @warn "Could not benchmark $file" exception = e
         return nothing
     end
+
+    parts = Dict{String,Any}()
+    for (part, part1) in (("part1", true), ("part2", false))
+        try
+            t, b = measure(solve_fn, lines, part1)
+            all(isfinite, (t, b)) || continue
+            parts[part] = Dict("time_ns" => t, "bytes" => b)
+        catch e
+            is_not_implemented(e) || @warn "Could not benchmark $file ($part)" exception = e
+        end
+    end
+    return isempty(parts) ? nothing : parts
 end
 
 load_results() = isfile(RESULTS_FILE) ? TOML.parsefile(RESULTS_FILE) : Dict{String,Any}()
@@ -149,15 +160,6 @@ function markdown_table(results, kind)
         end
     end
 
-    if kind === :time
-        totals = [0.0, 0.0]
-        for dayvals in values(get(results, "best", Dict()))
-            for (i, part) in enumerate(("part1", "part2"))
-                haskey(dayvals, part) && (totals[i] += dayvals[part]["time_ns"])
-            end
-        end
-        push!(out, "| **Total (best of each day)** | **$(BenchmarkTools.prettytime(totals[1]))** | **$(BenchmarkTools.prettytime(totals[2]))** |")
-    end
     return join(out, "\n")
 end
 
@@ -178,18 +180,23 @@ end
 
 "Only the fastest run of each day and part, with allocations from that same run."
 function best_runs_table(results)
-    out = ["| Day | Part | Time | Memory | Version |", "|:---|:---|:---|:---|:---|"]
+    out = ["| Day-part | Time | Memory | File |", "|:---|:---|:---|:---|"]
     best = get(results, "best", Dict())
-    isempty(best) && return join([out..., "| _No benchmarks yet_ | — | — | — | — |"], "\n")
+    isempty(best) && return join([out..., "| _No benchmarks yet_ | — | — | — |"], "\n")
+    total_time, total_bytes = 0.0, 0.0
     for day in sort(collect(keys(best)))
         for (i, part) in enumerate(("part1", "part2"))
             b = get(best[day], part, nothing)
             b === nothing && continue
             link = version_link(get(b, "version", ""))
-            push!(out, "| $day | $i | $(BenchmarkTools.prettytime(b["time_ns"])) | " *
+            push!(out, "| $day-$i | $(BenchmarkTools.prettytime(b["time_ns"])) | " *
                         "$(Base.format_bytes(round(Int, b["bytes"]))) | $link |")
+            total_time += b["time_ns"]
+            total_bytes += b["bytes"]
         end
     end
+    push!(out, "| **Total** | $(BenchmarkTools.prettytime(total_time)) | " *
+                "$(Base.format_bytes(round(Int, total_bytes))) | — |")
     return join(out, "\n")
 end
 
@@ -210,7 +217,7 @@ function main()
             sha = sha256_file(joinpath(ROOT, file))
             cached = get(versions, file, nothing)
             if cached !== nothing && get(cached, "sha", "") == sha &&
-               haskey(cached, "part1") && haskey(cached, "part2")
+               (haskey(cached, "part1") || haskey(cached, "part2"))
                 println("[skip] $file (unchanged)")
                 continue
             end
@@ -220,9 +227,15 @@ function main()
                 println("FAILED")
                 continue
             end
-            println("p1=$(BenchmarkTools.prettytime(r.part1["time_ns"])), " *
-                    "p2=$(BenchmarkTools.prettytime(r.part2["time_ns"]))")
-            versions[file] = Dict("sha" => sha, "part1" => r.part1, "part2" => r.part2)
+            record = Dict{String,Any}("sha" => sha)
+            labels = String[]
+            for part in ("part1", "part2")
+                haskey(r, part) || continue
+                record[part] = r[part]
+                push!(labels, "$part=$(BenchmarkTools.prettytime(r[part]["time_ns"]))")
+            end
+            println(join(labels, ", "))
+            versions[file] = record
         end
         for file in collect(keys(versions))
             file in files || delete!(versions, file)
@@ -252,4 +265,4 @@ function main()
     println("README.md updated.")
 end
 
-main()
+abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

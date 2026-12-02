@@ -20,11 +20,13 @@ readme:
 new:
 	@test -n "$(N)" || (echo "usage: make new N=2" && exit 1)
 	cp src/dayXY.jl src/day$(DAY).jl
+	perl -pi -e 's/dayXY/day$(DAY)/g; s/^# Template for [^\n]*\n//' src/day$(DAY).jl
 	touch data/day$(DAY)_test.txt data/day$(DAY).txt
 	@echo "Created src/day$(DAY).jl and empty data inputs."
 
 ai:
 	@test -n "$(N)" || (echo "usage: make ai N=1" && exit 1)
 	cp ai/dayXY.jl ai/day$(DAY)_v1.jl
+	perl -pi -e 's/dayXY/day$(DAY)/g; s/^# Template for [^\n]*\n//' ai/day$(DAY)_v1.jl
 	@for f in data/day$(DAY).txt data/day$(DAY)_test.txt; do test -e "$$f" || touch "$$f"; done
 	@echo "Created ai/day$(DAY)_v1.jl."
