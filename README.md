@@ -72,8 +72,8 @@ For a fresh day, run `make new N=2`: it copies `src/dayXY.jl` to `src/day02.jl`,
 | `make` | default: same as `make bench` |
 | `make setup` | `Pkg.instantiate()` — install dependencies |
 | `make test` | run the utils tests and every day's `@test`s |
-| `make bench` | `@btime` each solution, keep best times/memory, rewrite both tables |
-| `make readme` | regenerate both tables from `bench/results.toml` without measuring |
+| `make bench` | `@btime` each solution, keep best times/memory, rewrite the generated tables |
+| `make readme` | regenerate the tables from `bench/results.toml` without measuring |
 | `make new N=2` | scaffold a new day from `src/dayXY.jl` |
 | `make ai N=1` | scaffold `ai/day01_v1.jl` from `ai/dayXY.jl` |
 
@@ -83,7 +83,7 @@ Direct equivalent: `julia --startup-file=no --project=. bench/update_benchmarks.
 
 Run `make bench` whenever you want to refresh the numbers; commit the resulting `README.md` and `bench/results.toml` together. There is no CI — measurements are local.
 
-Each version file in `src/` and `ai/` is hashed with SHA256; unchanged files are not re-benchmarked. Every measurement uses `@btime`, and the time and allocation bytes are parsed from that same output line. Parts are measured independently: a version may implement only one part (the other shows `—`), and per-part bests may come from different files. Both tables list every version of each day; the row of the fastest version completing both parts (lowest part 1 + part 2 time) is bold in both tables — the memory table picks the winner by time, not by smallest allocation. `bench/results.toml` keeps the lowest time per day and part ever measured; summed totals appear in the Best runs table only, not in the Timings table. The Best runs section just below keeps only those fastest runs and their memory.
+Each version file in `src/` and `ai/` is hashed with SHA256; unchanged files are not re-benchmarked. Every measurement uses `@btime`, and the time and allocation bytes are parsed from that same output line. Timings and memory share one table per folder: human versions in `src/` below, AI versions in `ai/` in their own table at the end of this README. Each file spans two rows — Part 1 on light blue, Part 2 on light red, and an unimplemented part on grey with “— not implemented”. **Bold** marks only the best measured run of that day and part (time and memory from that same run); the winning file may be in the other table, and the two parts of a day may have different winners. `bench/results.toml` keeps the lowest time per day and part ever measured; summed totals appear in the Best runs table only. The Best runs section above keeps those fastest runs and their memory.
 
 Times are machine-dependent: only compare values produced on the same machine.
 
@@ -101,33 +101,21 @@ Only the fastest run of each day and part, with the memory measured in that same
 | **Total** | 11.297 μs | 64 bytes | — |
 <!-- BEST_END -->
 
-## Timings (MacBook Air M2 8GB)
+## Timings and memory
 
-<!-- TIMINGS_START -->
-| File | Part 1 | Part 2 |
-|:---|:---|:---|
-| [`ai/day01_v1.jl`](ai/day01_v1.jl) | 3.760 μs | 3.771 μs |
-| [`ai/day01_v2.jl`](ai/day01_v2.jl) | 5.382 μs | 5.375 μs |
-| **[`ai/day01_v3.jl`](ai/day01_v3.jl)** | **3.615 μs** | **3.604 μs** |
-| [`src/day01_dense.jl`](src/day01_dense.jl) | 7.156 μs | 9.000 μs |
-| [`src/day01_sparse.jl`](src/day01_sparse.jl) | 5.312 μs | 5.618 μs |
-| **[`src/day02.jl`](src/day02.jl)** | **2.736 μs** | **1.342 μs** |
-<!-- TIMINGS_END -->
+Part 1 rows are light blue, Part 2 light red, and unimplemented parts grey; bold time and memory mark the best measured run for that day-part, even when the winner is in the [AI table](#ai-solutions).
 
-## Memory use
-
-Allocations from the same runs as the timings above; the bold row is that same fastest version.
-
-<!-- MEMORY_START -->
-| File | Part 1 | Part 2 |
-|:---|:---|:---|
-| [`ai/day01_v1.jl`](ai/day01_v1.jl) | 1.110 KiB | 1.110 KiB |
-| [`ai/day01_v2.jl`](ai/day01_v2.jl) | 16 bytes | 16 bytes |
-| **[`ai/day01_v3.jl`](ai/day01_v3.jl)** | **16 bytes** | **16 bytes** |
-| [`src/day01_dense.jl`](src/day01_dense.jl) | 24.330 KiB | 24.420 KiB |
-| [`src/day01_sparse.jl`](src/day01_sparse.jl) | 8.080 KiB | 8.080 KiB |
-| **[`src/day02.jl`](src/day02.jl)** | **16 bytes** | **16 bytes** |
-<!-- MEMORY_END -->
+<!-- SRC_TABLE_START -->
+<table>
+<tr><th>File</th><th>Part</th><th>Time</th><th>Memory</th></tr>
+<tr><td rowspan="2" style="background:#fff"><a href="src/day01_dense.jl"><code>src/day01_dense.jl</code></a></td><td style="background:#e7f1ff">Part 1</td><td style="background:#e7f1ff">7.156 μs</td><td style="background:#e7f1ff">24.330 KiB</td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3">9.000 μs</td><td style="background:#ffe3e3">24.420 KiB</td></tr>
+<tr><td rowspan="2" style="background:#fff"><a href="src/day01_sparse.jl"><code>src/day01_sparse.jl</code></a></td><td style="background:#e7f1ff">Part 1</td><td style="background:#e7f1ff">5.312 μs</td><td style="background:#e7f1ff">8.080 KiB</td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3">5.618 μs</td><td style="background:#ffe3e3">8.080 KiB</td></tr>
+<tr><td rowspan="2" style="background:#fff"><a href="src/day02.jl"><code>src/day02.jl</code></a></td><td style="background:#e7f1ff">Part 1</td><td style="background:#e7f1ff"><strong>2.736 μs</strong></td><td style="background:#e7f1ff"><strong>16 bytes</strong></td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3"><strong>1.342 μs</strong></td><td style="background:#ffe3e3"><strong>16 bytes</strong></td></tr>
+</table>
+<!-- SRC_TABLE_END -->
 
 ## Agent notes
 
@@ -136,3 +124,17 @@ Conventions for humans and agents live in [`AGENTS.md`](./AGENTS.md); update it 
 ## AI solutions
 
 `ai/` holds agent-written versions. Human versions in `src/` stay untouched; agents brainstorm first, then read all of them along with the prior-year [encyclopedia](./ai/encyclopedia/INDEX.md), keep several `dayNN_vM.jl` files, and iterate on their own designs. Rules and required skills live in [`ai/AGENTS.md`](./ai/AGENTS.md); the encyclopedia's own rules live in [`ai/encyclopedia/AGENTS.md`](./ai/encyclopedia/AGENTS.md).
+
+Same colored part rows and bold best-run rule as the [human table](#timings-and-memory); AI versions have their own table so they never mix with `src/` files.
+
+<!-- AI_TABLE_START -->
+<table>
+<tr><th>File</th><th>Part</th><th>Time</th><th>Memory</th></tr>
+<tr><td rowspan="2" style="background:#fff"><a href="ai/day01_v1.jl"><code>ai/day01_v1.jl</code></a></td><td style="background:#e7f1ff">Part 1</td><td style="background:#e7f1ff">3.760 μs</td><td style="background:#e7f1ff">1.110 KiB</td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3">3.771 μs</td><td style="background:#ffe3e3">1.110 KiB</td></tr>
+<tr><td rowspan="2" style="background:#fff"><a href="ai/day01_v2.jl"><code>ai/day01_v2.jl</code></a></td><td style="background:#e7f1ff">Part 1</td><td style="background:#e7f1ff">5.382 μs</td><td style="background:#e7f1ff">16 bytes</td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3">5.375 μs</td><td style="background:#ffe3e3">16 bytes</td></tr>
+<tr><td rowspan="2" style="background:#fff"><a href="ai/day01_v3.jl"><code>ai/day01_v3.jl</code></a></td><td style="background:#e7f1ff">Part 1</td><td style="background:#e7f1ff"><strong>3.615 μs</strong></td><td style="background:#e7f1ff"><strong>16 bytes</strong></td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3"><strong>3.604 μs</strong></td><td style="background:#ffe3e3"><strong>16 bytes</strong></td></tr>
+</table>
+<!-- AI_TABLE_END -->

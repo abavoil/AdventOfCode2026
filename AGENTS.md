@@ -31,6 +31,6 @@ Advent of Code 2026 solutions in Julia. Code is public (`AdventOfCode2026`); inp
 
 - There is no CI. The user runs `make bench` locally from time to time and commits `README.md` + `bench/results.toml` together.
 - `bench/update_benchmarks.jl` uses `@btime`, SHA256 caching per version, module isolation, and `Base.invokelatest` for Julia 1.12+ world age. Best time and bytes per day/part live in `bench/results.toml`.
-- Both README tables list all versions; the row of the fastest version per day that completes both parts (lowest part 1 + part 2 time) is bolded in both, including the memory table. A missing part shows `—` and per-part bests may come from different files.
-- Never hand-edit text between `<!-- TIMINGS_START -->` / `<!-- TIMINGS_END -->`, `<!-- MEMORY_START -->` / `<!-- MEMORY_END -->`, or `<!-- BEST_START -->` / `<!-- BEST_END -->` — `make bench` / `make readme` regenerate those blocks.
+- Benchmarks produce one HTML table per folder: `src/` versions under "Timings and memory" and `ai/` versions under "AI solutions" at the end of the README. Each file spans two rows with columns `File | Part | Time | Memory`: Part 1 is light blue, Part 2 light red, and an unimplemented part grey with "— not implemented". Bold marks the best measured run's Time and Memory for that day-part, read from `results["best"]` — a human or AI file can win each part independently, possibly in the other table.
+- Never hand-edit text between `<!-- SRC_TABLE_START -->` / `<!-- SRC_TABLE_END -->`, `<!-- AI_TABLE_START -->` / `<!-- AI_TABLE_END -->`, or `<!-- BEST_START -->` / `<!-- BEST_END -->` — `make bench` / `make readme` regenerate those blocks.
 - Times are only comparable on the same machine.

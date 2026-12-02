@@ -18,10 +18,10 @@ const RESULTS_FILE = joinpath(@__DIR__, "results.toml")
 
 const DAY_RE = r"^day(\d{2})(?:_.*)?\.jl$"
 const EXCLUDED_DAYS = Set(["00"])  # day00.jl is the kept example, not a puzzle
-const TIMINGS_OPEN = "<!-- TIMINGS_START -->"
-const TIMINGS_CLOSE = "<!-- TIMINGS_END -->"
-const MEMORY_OPEN = "<!-- MEMORY_START -->"
-const MEMORY_CLOSE = "<!-- MEMORY_END -->"
+const SRC_TABLE_OPEN = "<!-- SRC_TABLE_START -->"
+const SRC_TABLE_CLOSE = "<!-- SRC_TABLE_END -->"
+const AI_TABLE_OPEN = "<!-- AI_TABLE_START -->"
+const AI_TABLE_CLOSE = "<!-- AI_TABLE_END -->"
 const BEST_OPEN = "<!-- BEST_START -->"
 const BEST_CLOSE = "<!-- BEST_END -->"
 
@@ -122,44 +122,41 @@ format_value(::Val{:time}, best) = BenchmarkTools.prettytime(best["time_ns"])
 format_value(::Val{:memory}, best) = Base.format_bytes(round(Int, best["bytes"]))
 
 day_of(file) = (m = match(DAY_RE, basename(file))) === nothing ? nothing : m[1]
-bold_cell(cell, bold) = bold ? "**$cell**" : cell
+bold_cell(cell, bold) = bold ? "<strong>$cell</strong>" : cell
 
-"Version with the lowest part1 + part2 time; picks the bold row in both tables."
-function fastest_version(versions, day)
-    winner, winner_time = nothing, Inf
-    for (file, record) in versions
-        day_of(file) == day || continue
-        (haskey(record, "part1") && haskey(record, "part2")) || continue
-        total = record["part1"]["time_ns"] + record["part2"]["time_ns"]
-        if total < winner_time
-            winner_time, winner = total, file
-        end
-    end
-    return winner
-end
+const PART_STYLE = Dict("part1" => "background:#e7f1ff", "part2" => "background:#ffe3e3",
+                        "missing" => "background:#eef0f2")
 
-function markdown_table(results, kind)
+"One HTML table for `dir`'s versions; bold marks the best measured run of each day-part."
+function html_table(results, dir)
     versions = get(results, "versions", Dict())
-    out = ["| File | Part 1 | Part 2 |", "|:---|:---|:---|"]
-    isempty(versions) && return join([out..., "| _No benchmarks yet_ | — | — |"], "\n")
-
-    days = sort(unique(filter(!isnothing, day_of.(collect(keys(versions))))))
-    for day in days
-        files = sort(filter(f -> day_of(f) == day, collect(keys(versions))))
-        winner = fastest_version(versions, day)
-        for file in files
-            record = versions[file]
-            is_best = file == winner
-            cells = String[]
-            for part in ("part1", "part2")
-                b = get(record, part, nothing)
-                value = b === nothing ? "—" : format_value(Val(kind), b)
-                push!(cells, bold_cell(value, is_best))
+    best = get(results, "best", Dict())
+    out = ["<table>", "<tr><th>File</th><th>Part</th><th>Time</th><th>Memory</th></tr>"]
+    files = sort(filter(f -> startswith(f, "$dir/"), collect(keys(versions))))
+    isempty(files) && push!(out, "<tr><td colspan=\"4\">No benchmarks yet</td></tr>")
+    for file in files
+        day, record = day_of(file), versions[file]
+        link = "<a href=\"$file\"><code>$file</code></a>"
+        first = true
+        for (i, part) in enumerate(("part1", "part2"))
+            label = "Part $i"
+            b = get(record, part, nothing)
+            if b === nothing
+                style = PART_STYLE["missing"]
+                time_cell = memory_cell = "<td style=\"$style\">— not implemented</td>"
+            else
+                style = PART_STYLE[part]
+                winner = get(get(best, day, Dict()), part, Dict())
+                is_best = get(winner, "version", nothing) == file
+                time_cell = "<td style=\"$style\">$(bold_cell(format_value(Val(:time), b), is_best))</td>"
+                memory_cell = "<td style=\"$style\">$(bold_cell(format_value(Val(:memory), b), is_best))</td>"
             end
-            push!(out, "| $(bold_cell("[`$file`]($file)", is_best)) | $(cells[1]) | $(cells[2]) |")
+            file_cell = first ? "<td rowspan=\"2\" style=\"background:#fff\">$link</td>" : ""
+            push!(out, "<tr>$file_cell<td style=\"$style\">$label</td>$time_cell$memory_cell</tr>")
+            first = false
         end
     end
-
+    push!(out, "</table>")
     return join(out, "\n")
 end
 
@@ -258,8 +255,8 @@ function main()
     end
 
     content = isfile(README_FILE) ? read(README_FILE, String) : ""
-    content = replace_block(content, TIMINGS_OPEN, TIMINGS_CLOSE, markdown_table(results, :time))
-    content = replace_block(content, MEMORY_OPEN, MEMORY_CLOSE, markdown_table(results, :memory))
+    content = replace_block(content, SRC_TABLE_OPEN, SRC_TABLE_CLOSE, html_table(results, "src"))
+    content = replace_block(content, AI_TABLE_OPEN, AI_TABLE_CLOSE, html_table(results, "ai"))
     content = replace_block(content, BEST_OPEN, BEST_CLOSE, best_runs_table(results))
     write(README_FILE, content)
     println("README.md updated.")
