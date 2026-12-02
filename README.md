@@ -77,7 +77,7 @@ For a fresh day, run `make new N=2`: it copies `src/dayXY.jl` to `src/day02.jl`,
 | `make new N=2` | scaffold a new day from `src/dayXY.jl` |
 | `make ai N=1` | scaffold `ai/day01_v1.jl` from `ai/dayXY.jl` |
 
-Direct equivalent: `julia --project bench/update_benchmarks.jl` (add `--readme` to skip measuring).
+Direct equivalent: `julia --startup-file=no --project=. bench/update_benchmarks.jl` (add `--readme` to skip measuring).
 
 ## Benchmarking
 

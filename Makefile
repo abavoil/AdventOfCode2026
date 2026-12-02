@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := bench
 JULIA ?= julia
-JULIA_FLAGS ?= --project=.
+JULIA_FLAGS ?= --startup-file=no --project=.
 DAY := $(shell printf '%02d' $(N))
 
 .PHONY: setup test bench readme new ai
