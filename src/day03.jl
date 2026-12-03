@@ -3,7 +3,11 @@ using Test
 include("utils.jl")
 
 function istree(lines, i, j)
-    @inbounds codeunits(lines[i])[j] == UInt8('#')
+    @inbounds istree(lines[i], j)
+end
+
+function istree(line, j)
+    @inbounds codeunits(line)[j] == UInt8('#')
 end
 
 function solve1(lines)
@@ -33,27 +37,18 @@ function solve2(lines)
     n_squares = 0
     for (Ai, line) in enumerate(lines)
         for Aj in eachindex(line)
-            # println("$(Ai) $(Aj)")
             istree(lines, Ai, Aj) || continue
             for Bi in (Ai+1):n
                 for Bj in Aj:n
                     δi = Bi - Ai
                     δj = Bj - Aj
-                    # println("    $Bi, $Bj, δi=$δi, δj=$δj")
                     istree(lines, Bi, Bj) || continue
-                    # @show 1
                     1 <= Bi + δj <= n || continue
-                    # @show 2.1
                     1 <= Bj - δi <= n || continue
-                    # @show 2.2
                     istree(lines, Bi + δj, Bj - δi) || continue
-                    # @show 2
                     1 <= Ai + δj <= n || continue
-                    # @show 3.1
                     1 <= Aj - δi <= n || continue
-                    # @show 3.2
                     istree(lines, Ai + δj, Aj - δi) || continue
-                    # @show 3
                     n_squares += 1
                 end
             end

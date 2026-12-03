@@ -98,7 +98,9 @@ Only the fastest run of each day and part, with the memory measured in that same
 | 01-2 | 3.604 μs | 16 bytes | [`ai/day01_v3.jl`](ai/day01_v3.jl) |
 | 02-1 | 2.736 μs | 16 bytes | [`src/day02.jl`](src/day02.jl) |
 | 02-2 | 1.342 μs | 16 bytes | [`src/day02.jl`](src/day02.jl) |
-| **Total** | 11.297 μs | 64 bytes | — |
+| 03-1 | 35.208 μs | 47.720 KiB | [`src/day03_faster.jl`](src/day03_faster.jl) |
+| 03-2 | 2.785 ms | 16 bytes | [`src/day03_faster.jl`](src/day03_faster.jl) |
+| **Total** | 2.832 ms | 47.798 KiB | — |
 <!-- BEST_END -->
 
 ## Timings and memory
@@ -114,6 +116,10 @@ Part 1 rows are light blue, Part 2 light red, and unimplemented parts grey; bold
 <tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3">5.618 μs</td><td style="background:#ffe3e3">8.080 KiB</td></tr>
 <tr><td rowspan="2" style="background:#fff"><a href="src/day02.jl"><code>src/day02.jl</code></a></td><td style="background:#e7f1ff">Part 1</td><td style="background:#e7f1ff"><strong>2.736 μs</strong></td><td style="background:#e7f1ff"><strong>16 bytes</strong></td></tr>
 <tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3"><strong>1.342 μs</strong></td><td style="background:#ffe3e3"><strong>16 bytes</strong></td></tr>
+<tr><td rowspan="2" style="background:#fff"><a href="src/day03.jl"><code>src/day03.jl</code></a></td><td style="background:#e7f1ff">Part 1</td><td style="background:#e7f1ff">84.292 μs</td><td style="background:#e7f1ff">0 bytes</td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3">7.570 ms</td><td style="background:#ffe3e3">16 bytes</td></tr>
+<tr><td rowspan="2" style="background:#fff"><a href="src/day03_faster.jl"><code>src/day03_faster.jl</code></a></td><td style="background:#e7f1ff">Part 1</td><td style="background:#e7f1ff"><strong>35.208 μs</strong></td><td style="background:#e7f1ff"><strong>47.720 KiB</strong></td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#ffe3e3"><strong>2.785 ms</strong></td><td style="background:#ffe3e3"><strong>16 bytes</strong></td></tr>
 </table>
 <!-- SRC_TABLE_END -->
 
