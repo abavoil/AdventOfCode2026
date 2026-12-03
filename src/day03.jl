@@ -3,11 +3,15 @@ using Test
 include("utils.jl")
 
 function istree(lines, i, j)
-    @inbounds istree(lines[i], j)
+    return @inbounds istree(lines[i], j)
 end
 
 function istree(line, j)
-    @inbounds codeunits(line)[j] == UInt8('#')
+    return @inbounds istree(codeunits(line)[j])
+end
+
+function istree(b)
+    return b == UInt8('#')
 end
 
 function solve1(lines)
@@ -191,7 +195,6 @@ for (lines, expected) in tests1
 end
 
 for (i, (lines, expected)) in enumerate(tests2)
-    println("test $i")
     @test solve(split(lines)) == expected
 end
 
@@ -201,8 +204,3 @@ println(solve(lines))
 
 # @profview @btime solve(lines; part1=true)
 # @profview @btime solve(lines)
-
-#=
-p1:
- - go through line once to record all trees, then check tree by tree
-=#

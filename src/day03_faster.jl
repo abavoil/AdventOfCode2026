@@ -3,22 +3,38 @@ using Test
 include("utils.jl")
 
 function istree(lines, i, j)
-    @inbounds istree(lines[i], j)
+    return @inbounds istree(lines[i], j)
 end
 
 function istree(line, j)
-    @inbounds codeunits(line)[j] == UInt8('#')
+    return @inbounds istree(codeunits(line)[j])
+end
+
+function istree(b)
+    return b == UInt8('#')
 end
 
 # AB
 # DC
 function solve1(lines)
     n = length(lines)
-    # @assert length(lines) == length(first(lines))
+    @assert length(lines) == length(first(lines))
+
+    j_trees_mem = zeros(Int, n)
+
     n_squares = 0
-    @inbounds @views for (i, line) in enumerate(lines)
-        j_trees = [j for j in eachindex(line) if istree(line, j)]
-        # println("\t$j_trees")
+    @views for (i, line) in enumerate(lines)
+
+        n_trees = 0
+        for (j, c) in enumerate(codeunits(line))
+            if istree(c)
+                n_trees += 1
+                j_trees_mem[n_trees] = j
+            end
+        end
+        j_trees = j_trees_mem[1:n_trees]
+        # j_trees = [j for j in eachindex(line) if istree(line, j)]  # is slower
+
         for (first_ind, Aj) in enumerate(j_trees)
             # last j whose square still fits
             last_ind = searchsortedlast(j_trees, n-i+Aj)  # Search only on (a view of) the tail of the array
@@ -40,8 +56,10 @@ function solve2(lines)
     @assert length(lines) == length(first(lines))
     n_squares = 0
     for (Ai, line) in enumerate(lines)
-        for Aj in eachindex(line)
-            istree(lines, Ai, Aj) || continue
+        # for Aj in eachindex(line)
+        #     istree(lines, Ai, Aj) || continue
+        for (Aj, b) in enumerate(codeunits(line))
+            istree(b) || continue
             # println("A=$((Ai, Aj)), 0 <= δi <= ($Aj-1) = $(Aj-1)")
             for δi in 0:(Aj-1)
                 # println("\tδi=$δi, 0 <= δj <= $n-max($Aj, $Ai + $δi) = $(n-max(Aj, Ai + δi))")
@@ -187,13 +205,11 @@ tests2 = [
         #######
         """, 196)]
 
-
-for (i, (lines, expected)) in enumerate(tests1)
+for (lines, expected) in tests1
     @test solve(split(lines); part1=true) == expected
 end
 
 for (i, (lines, expected)) in enumerate(tests2)
-    # println("test $i")
     @test solve(split(lines)) == expected
 end
 
@@ -203,8 +219,3 @@ println(solve(lines))
 
 # @profview @btime solve($lines; part1=true)
 # @profview @btime solve($lines)
-
-#=
-p1:
- - go through line once to record all trees, then check tree by tree
-=#

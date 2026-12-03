@@ -20,13 +20,13 @@ time_ns = 1342.0
 version = "src/day02.jl"
 
 [best.03.part1]
-bytes = 48865.28
-time_ns = 35208.0
+bytes = 1198.08
+time_ns = 27708.0
 version = "src/day03_faster.jl"
 
 [best.03.part2]
 bytes = 16.0
-time_ns = 2.785e6
+time_ns = 2.588e6
 version = "src/day03_faster.jl"
 
 [versions."ai/day01_v1.jl"]
@@ -96,23 +96,23 @@ sha = "7bcdf189af192ea6cb40adac25bb30a1857ee22e5b5e1fd3fd388592a5f833b8"
     time_ns = 1342.0
 
 [versions."src/day03.jl"]
-sha = "ef366da26f04eae3544ae7fd2144b53065068e1e3c6ee50cfa909330299a8a5d"
+sha = "ff46d310b3fc21f2b7b88b94982b51acef2e1405fa6d009c321d6f5bc22e6c33"
 
     [versions."src/day03.jl".part1]
     bytes = 0.0
-    time_ns = 84292.0
+    time_ns = 83833.0
 
     [versions."src/day03.jl".part2]
     bytes = 16.0
-    time_ns = 7.57e6
+    time_ns = 7.564e6
 
 [versions."src/day03_faster.jl"]
-sha = "c93480780b28528999e21cf4a4873b595acf7af94eaf7014427bf119b3a0fe14"
+sha = "e44fbab1b772794e9647a740c060b2d7a53bd4fa1d4a8417fa8b97390f90ad00"
 
     [versions."src/day03_faster.jl".part1]
-    bytes = 48865.28
-    time_ns = 35208.0
+    bytes = 1198.08
+    time_ns = 27708.0
 
     [versions."src/day03_faster.jl".part2]
     bytes = 16.0
-    time_ns = 2.785e6
+    time_ns = 2.588e6
