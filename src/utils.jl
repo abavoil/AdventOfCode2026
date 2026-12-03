@@ -51,4 +51,4 @@ Signal an unimplemented part from a one-part solution: a part-1-only file calls
 `part1 || throw_not_implemented(part1)`, a part-2-only file calls
 `part1 && throw_not_implemented(part1)`.
 """
-throw_not_implemented(part1::Bool) = error("part $(part1 ? 1 : 2) not implemented")
+throw_not_implemented(part1::Bool) = error("Part $(part1 ? 1 : 2) not implemented.")

@@ -119,11 +119,11 @@ Part 1 rows are light blue, Part 2 light red, and unimplemented parts grey; bold
 
 ## Agent notes
 
-Conventions for humans and agents live in [`AGENTS.md`](./AGENTS.md); update it whenever the conventions change. Agents brainstorm at least two independent approaches (naming their algorithms and data structures) before reading any solution, then consult the prior-year solution [encyclopedia](./ai/encyclopedia/INDEX.md) before reading the current-year `src/` versions.
+Conventions for humans and agents live in [`AGENTS.md`](./AGENTS.md); update it whenever the conventions change. Agents read the day's statement (`ai/statements/dayNN_statement.md`) first — warn and stop if missing — then brainstorm at least two independent approaches (naming their algorithms and data structures) and consult the prior-year solution [encyclopedia](./ai/encyclopedia/INDEX.md). They may read other days' code and all prior-year solutions but never the target day's `src/dayNN*.jl` or `src/day00.jl`.
 
 ## AI solutions
 
-`ai/` holds agent-written versions. Human versions in `src/` stay untouched; agents brainstorm first, then read all of them along with the prior-year [encyclopedia](./ai/encyclopedia/INDEX.md), keep several `dayNN_vM.jl` files, and iterate on their own designs. Rules and required skills live in [`ai/AGENTS.md`](./ai/AGENTS.md); the encyclopedia's own rules live in [`ai/encyclopedia/AGENTS.md`](./ai/encyclopedia/AGENTS.md).
+`ai/` holds agent-written versions. Human versions in `src/` stay untouched; agents read the day's statement first (warn and stop if missing), brainstorm, then may read other days' versions and all prior-year [encyclopedia](./ai/encyclopedia/INDEX.md) solutions — never the target day's `src/dayNN*.jl` or `src/day00.jl` — keep several `dayNN_vM.jl` files, and iterate on their own designs. Rules and required skills live in [`ai/AGENTS.md`](./ai/AGENTS.md); the encyclopedia's own rules live in [`ai/encyclopedia/AGENTS.md`](./ai/encyclopedia/AGENTS.md).
 
 Same colored part rows and bold best-run rule as the [human table](#timings-and-memory); AI versions have their own table so they never mix with `src/` files.
 

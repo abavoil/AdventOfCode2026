@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A local reference library of prior-year Advent of Code solutions. Agents brainstorm their own approaches first, then consult these solutions for techniques, data structures and implementation ideas before (or while) reading the current year's `src/` solutions. It is a source of ideas, not a source of code to copy verbatim.
+A local reference library of prior-year Advent of Code solutions. Agents read the day's statement first, brainstorm their own approaches, then consult these solutions for techniques, data structures and implementation ideas before (or while) writing their own version. They may read other days' code and all prior-year solutions but never the target day's `src/dayNN*.jl` or `src/day00.jl`. It is a source of ideas, not a source of code to copy verbatim.
 
 ## Directory structure
 
@@ -52,6 +52,6 @@ Rules for rows:
 
 - **Before** reading any solution: brainstorm at least two independent approaches and name the algorithms/data structures each would use.
 - **Then** browse `INDEX.md` for prior-year days that look related, and read the linked solutions for techniques.
-- **Then** read the current-year `src/dayNN*.jl` and earlier `ai/dayNN*.jl`, as required by `ai/AGENTS.md`.
+- **Then** consult other days' `ai/dayNN*.jl` versions (never the target day's `src/dayNN*.jl` nor `src/day00.jl`), as required by `ai/AGENTS.md`.
 
 Do not let the encyclopedia replace brainstorming, and do not treat its code as the current year's contract — solutions here use each repo's own conventions (e.g. `solve(lines)` returning `(p1, p2)`), not this repo's `solve(lines; part1=false)`.
