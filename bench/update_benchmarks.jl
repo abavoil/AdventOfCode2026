@@ -22,8 +22,6 @@ const SRC_TABLE_OPEN = "<!-- SRC_TABLE_START -->"
 const SRC_TABLE_CLOSE = "<!-- SRC_TABLE_END -->"
 const AI_TABLE_OPEN = "<!-- AI_TABLE_START -->"
 const AI_TABLE_CLOSE = "<!-- AI_TABLE_END -->"
-const BEST_OPEN = "<!-- BEST_START -->"
-const BEST_CLOSE = "<!-- BEST_END -->"
 
 const TIME_MULT = Dict("ns" => 1.0, "μs" => 1e3, "µs" => 1e3, "ms" => 1e6, "s" => 1e9)
 const MEM_MULT = Dict("bytes" => 1.0, "KiB" => 1024.0, "MiB" => 1024.0^2, "GiB" => 1024.0^3)
@@ -127,73 +125,80 @@ bold_cell(cell, bold) = bold ? "<strong>$cell</strong>" : cell
 const PART_STYLE = Dict("part1" => "background:#e7f1ff", "part2" => "background:#ffe3e3",
                         "missing" => "background:#eef0f2")
 
-"One HTML table for `dir`'s versions; bold marks the best measured run of each day-part."
+"Fastest `src/` run of a day-part as `(file, record)`, or `nothing`."
+function best_human_run(results, day, part)
+    winner = nothing
+    for (file, record) in get(results, "versions", Dict())
+        (startswith(file, "src/") && day_of(file) == day && haskey(record, part)) || continue
+        b = record[part]
+        if winner === nothing || b["time_ns"] < winner[2]["time_ns"]
+            winner = (file, b)
+        end
+    end
+    return winner
+end
+
+"Sums the fastest human time and its memory over every day-part."
+function human_total(results)
+    versions = get(results, "versions", Dict())
+    days = sort(unique(day_of(f) for f in keys(versions) if startswith(f, "src/") && day_of(f) !== nothing))
+    total_time, total_bytes = 0.0, 0.0
+    for day in days, part in ("part1", "part2")
+        w = best_human_run(results, day, part)
+        w === nothing && continue
+        total_time += w[2]["time_ns"]
+        total_bytes += w[2]["bytes"]
+    end
+    return (total_time, total_bytes)
+end
+
+rowspan_attr(n) = n > 1 ? " rowspan=\"$n\"" : ""
+
+"One HTML table for `dir`'s versions; columns Day | Part | File | Time | Memory."
 function html_table(results, dir)
     versions = get(results, "versions", Dict())
-    best = get(results, "best", Dict())
-    out = ["<table>", "<tr><th>File</th><th>Part</th><th>Time</th><th>Memory</th></tr>"]
+    out = ["<table>", "<tr><th>Day</th><th>Part</th><th>File</th><th>Time</th><th>Memory</th></tr>"]
     files = sort(filter(f -> startswith(f, "$dir/"), collect(keys(versions))))
-    isempty(files) && push!(out, "<tr><td colspan=\"4\">No benchmarks yet</td></tr>")
-    for file in files
-        day, record = day_of(file), versions[file]
-        link = "<a href=\"$file\"><code>$file</code></a>"
-        first = true
+    isempty(files) && push!(out, "<tr><td colspan=\"5\">No benchmarks yet</td></tr>")
+    for day in sort(unique(day_of(f) for f in files if day_of(f) !== nothing))
+        dayfiles = filter(f -> day_of(f) == day, files)
+        day_first = true
         for (i, part) in enumerate(("part1", "part2"))
             label = "Part $i"
-            b = get(record, part, nothing)
-            if b === nothing
-                style = PART_STYLE["missing"]
-                time_cell = memory_cell = "<td style=\"$style\">— not implemented</td>"
-            else
-                style = PART_STYLE[part]
-                winner = get(get(best, day, Dict()), part, Dict())
-                is_best = get(winner, "version", nothing) == file
-                time_cell = "<td style=\"$style\">$(bold_cell(format_value(Val(:time), b), is_best))</td>"
-                memory_cell = "<td style=\"$style\">$(bold_cell(format_value(Val(:memory), b), is_best))</td>"
+            part_style = any(f -> haskey(versions[f], part), dayfiles) ? PART_STYLE[part] : PART_STYLE["missing"]
+            part_first = true
+            for file in dayfiles
+                b = get(versions[file], part, nothing)
+                if b === nothing
+                    style = PART_STYLE["missing"]
+                    time_cell = memory_cell = "<td style=\"$style\">— not implemented</td>"
+                    is_best = false
+                else
+                    style = PART_STYLE[part]
+                    human = best_human_run(results, day, part)
+                    is_best = if dir == "src"
+                        human !== nothing && human[1] == file
+                    else
+                        human !== nothing && b["time_ns"] < human[2]["time_ns"]
+                    end
+                    time_cell = "<td style=\"$style\">$(bold_cell(format_value(Val(:time), b), is_best))</td>"
+                    memory_cell = "<td style=\"$style\">$(bold_cell(format_value(Val(:memory), b), is_best))</td>"
+                end
+                day_cell = day_first ? "<td$(rowspan_attr(2 * length(dayfiles))) style=\"background:#fff\">$day</td>" : ""
+                part_cell = part_first ? "<td$(rowspan_attr(length(dayfiles))) style=\"$part_style\">$label</td>" : ""
+                link = "<a href=\"$file\"><code>$(basename(file))</code></a>"
+                push!(out, "<tr>$day_cell$part_cell<td style=\"background:#fff\">$(bold_cell(link, is_best))</td>$time_cell$memory_cell</tr>")
+                day_first, part_first = false, false
             end
-            file_cell = first ? "<td rowspan=\"2\" style=\"background:#fff\">$link</td>" : ""
-            push!(out, "<tr>$file_cell<td style=\"$style\">$label</td>$time_cell$memory_cell</tr>")
-            first = false
         end
+    end
+    if dir == "src" && !isempty(files)
+        total_time, total_bytes = human_total(results)
+        push!(out, "<tr><td colspan=\"3\" style=\"background:#fff\"><strong>Total</strong></td>" *
+                   "<td style=\"background:#fff\">$(BenchmarkTools.prettytime(total_time))</td>" *
+                   "<td style=\"background:#fff\">$(Base.format_bytes(round(Int, total_bytes)))</td></tr>")
     end
     push!(out, "</table>")
-    return join(out, "\n")
-end
-
-"Old results stored bare filenames; resolve them to the folder that still has the file."
-function version_link(version)
-    isempty(version) && return "—"
-    path = if isfile(joinpath(ROOT, version))
-        version
-    elseif isfile(joinpath(ROOT, "src", version))
-        "src/$version"
-    elseif isfile(joinpath(ROOT, "ai", version))
-        "ai/$version"
-    else
-        version
-    end
-    return "[`$version`]($path)"
-end
-
-"Only the fastest run of each day and part, with allocations from that same run."
-function best_runs_table(results)
-    out = ["| Day-part | Time | Memory | File |", "|:---|:---|:---|:---|"]
-    best = get(results, "best", Dict())
-    isempty(best) && return join([out..., "| _No benchmarks yet_ | — | — | — |"], "\n")
-    total_time, total_bytes = 0.0, 0.0
-    for day in sort(collect(keys(best)))
-        for (i, part) in enumerate(("part1", "part2"))
-            b = get(best[day], part, nothing)
-            b === nothing && continue
-            link = version_link(get(b, "version", ""))
-            push!(out, "| $day-$i | $(BenchmarkTools.prettytime(b["time_ns"])) | " *
-                        "$(Base.format_bytes(round(Int, b["bytes"]))) | $link |")
-            total_time += b["time_ns"]
-            total_bytes += b["bytes"]
-        end
-    end
-    push!(out, "| **Total** | $(BenchmarkTools.prettytime(total_time)) | " *
-                "$(Base.format_bytes(round(Int, total_bytes))) | — |")
     return join(out, "\n")
 end
 
@@ -257,7 +262,6 @@ function main()
     content = isfile(README_FILE) ? read(README_FILE, String) : ""
     content = replace_block(content, SRC_TABLE_OPEN, SRC_TABLE_CLOSE, html_table(results, "src"))
     content = replace_block(content, AI_TABLE_OPEN, AI_TABLE_CLOSE, html_table(results, "ai"))
-    content = replace_block(content, BEST_OPEN, BEST_CLOSE, best_runs_table(results))
     write(README_FILE, content)
     println("README.md updated.")
 end
