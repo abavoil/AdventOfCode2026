@@ -56,7 +56,9 @@ println(solve(lines))
 
 #=
 Optimizations:
-test on highly composite numbers -> it eliminates all its divisors
+ - part2: go through lines more efficiently without building the whole string
+
+ - test on highly composite numbers -> it eliminates all its divisors
 A way to not start again from scratch but to double/triple/quintuple etc the sequence recursively
  -> To candidates, add seq^(block_start-1) * (failed_block)
  -> then BFS

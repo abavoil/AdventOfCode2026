@@ -35,42 +35,42 @@ time_ns = 151375.0
 version = "src/day04.jl"
 
 [best.04.part2]
-bytes = 55951.36
-time_ns = 1.488e6
-version = "src/day04.jl"
+bytes = 646594.56
+time_ns = 1.149e6
+version = "ai/day04_v1.jl"
 
 [versions."ai/day01_v1.jl"]
-sha = "02b3c1870f5b0e5b783e91613b1f615cce42f420779130ada887355112072652"
+sha = "cd5e45af6f66d0e03faddc7c1366abb4a0be32bcdf272946bfddad79d8b61733"
 
     [versions."ai/day01_v1.jl".part1]
-    bytes = 1136.64
-    time_ns = 3760.0
+    bytes = 81326.08
+    time_ns = 45459.0
 
     [versions."ai/day01_v1.jl".part2]
-    bytes = 1136.64
-    time_ns = 3771.0
+    bytes = 81326.08
+    time_ns = 46958.0
 
-[versions."ai/day01_v2.jl"]
-sha = "38828d1d9113a49353bc4db6b948a29c1222ee062be2debf5eda98bef87e8fcf"
+[versions."ai/day02_v1.jl"]
+sha = "de304531d4a6a20c49efa465df4e734eec1a5661ff2b77ec5a7c797d57f02dfb"
 
-    [versions."ai/day01_v2.jl".part1]
-    bytes = 16.0
-    time_ns = 5382.0
+    [versions."ai/day02_v1.jl".part1]
+    bytes = 4126.72
+    time_ns = 7008.0
 
-    [versions."ai/day01_v2.jl".part2]
-    bytes = 16.0
-    time_ns = 5375.0
+    [versions."ai/day02_v1.jl".part2]
+    bytes = 4126.72
+    time_ns = 7833.0
 
-[versions."ai/day01_v3.jl"]
-sha = "de968463b106e1fa524bb16babe7f4e6ff2562185006825ef7322a90cf4cfa12"
+[versions."ai/day04_v1.jl"]
+sha = "21b66c73df599ac875bdd95d75e66102c0bc6158715bdfa7ba54787c1df7a99b"
 
-    [versions."ai/day01_v3.jl".part1]
-    bytes = 16.0
-    time_ns = 3615.0
+    [versions."ai/day04_v1.jl".part1]
+    bytes = 646594.56
+    time_ns = 1.178e6
 
-    [versions."ai/day01_v3.jl".part2]
-    bytes = 16.0
-    time_ns = 3604.0
+    [versions."ai/day04_v1.jl".part2]
+    bytes = 646594.56
+    time_ns = 1.149e6
 
 [versions."src/day01_dense.jl"]
 sha = "f9b62c349d569ddde4ba47cba5531839958f29d013556200b6dcd0ee3201b9de"
@@ -128,11 +128,11 @@ sha = "e44fbab1b772794e9647a740c060b2d7a53bd4fa1d4a8417fa8b97390f90ad00"
     time_ns = 2.588e6
 
 [versions."src/day04.jl"]
-sha = "30ddfe950abc06a463df45904079dd1ba2831397f40db682027617492d351248"
+sha = "0af08d46c3c8e88a1aa9cfff9b9beb219f27dd2e4abbaf299b270096dbb70725"
 
     [versions."src/day04.jl".part1]
     bytes = 80.0
-    time_ns = 152250.0
+    time_ns = 155250.0
 
     [versions."src/day04.jl".part2]
     bytes = 55951.36
