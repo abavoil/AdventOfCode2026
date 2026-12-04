@@ -9,42 +9,61 @@ struct TreeGrid
     ncols::Int
     rows::Vector{BitVector}
     trees::Vector{Tuple{Int,Int}}
+    rowcols::Vector{Vector{Int}}
+    groups::NTuple{2,Vector{Tuple{Int,Int}}}  # trees split by (r+c) parity
 end
 
 function parse_grid(lines)
     h = length(lines)
     w = h == 0 ? 0 : length(lines[1])
     rows = Vector{BitVector}(undef, h)
+    ntrees = h == 0 ? 0 : h * count('#', lines[1])
     trees = Tuple{Int,Int}[]
+    sizehint!(trees, ntrees)
+    rowcols = [Int[] for _ in 1:h]
+    even = Tuple{Int,Int}[]
+    odd = Tuple{Int,Int}[]
+    sizehint!(even, ntrees)
+    sizehint!(odd, ntrees)
     @inbounds for (r, line) in enumerate(lines)
+        sizehint!(rowcols[r], ntrees ÷ h)
         bits = falses(w)
         for (c, byte) in enumerate(codeunits(line))
             if byte == UInt8('#')
                 bits[c] = true
                 push!(trees, (r, c))
+                push!(rowcols[r], c)
+                push!(iszero((r + c) & 1) ? even : odd, (r, c))
             end
         end
         rows[r] = bits
     end
-    return TreeGrid(h, w, rows, trees)
+    return TreeGrid(h, w, rows, trees, rowcols, (even, odd))
 end
 
-@inline istree(g::TreeGrid, r::Integer, c::Integer) =
-    1 <= r <= g.nrows && 1 <= c <= g.ncols && g.rows[r][c]
+@inline function istree(g::TreeGrid, r::Integer, c::Integer)
+    (1 <= r <= g.nrows) & (1 <= c <= g.ncols) || return false
+    @inbounds return g.rows[r][c]
+end
 
 # Part 1 alternatives: row-pair bitset intersection vs. axis-aligned diagonal pairs.
 function count_axis_rows(g::TreeGrid)
-    rows = g.rows
-    h = length(rows)
-    w = g.ncols
+    rowcols = g.rowcols
+    h = g.nrows
     total = 0
-    for i in 1:h
-        ri = rows[i]
-        for j in i+1:h
-            d = j - i
-            d >= w && break
-            both = ri .& rows[j]
-            total += count(both .& (both >> d))
+    @inbounds for i in 1:h
+        cols = rowcols[i]
+        nc = length(cols)
+        for a in 1:nc
+            c1 = cols[a]
+            for b in a+1:nc
+                c2 = cols[b]
+                j = i + c2 - c1
+                j <= h || continue
+                if g.rows[j][c1] && g.rows[j][c2]
+                    total += 1
+                end
+            end
         end
     end
     return total
@@ -72,22 +91,22 @@ end
 
 # Part 2 alternatives: opposite-corner (diagonal) pairs vs. side + perpendicular pairs.
 function count_rotated_diagonal(g::TreeGrid)
-    trees = g.trees
-    n = length(trees)
     total = 0
-    @inbounds for a in 1:n
-        r1, c1 = trees[a]
-        for b in a+1:n
-            r2, c2 = trees[b]
-            dr = r2 - r1
-            dc = c2 - c1
-            iseven(dr - dc) || continue  # other two corners must be integral
-            r3 = (r1 + r2 - dc) ÷ 2
-            c3 = (c1 + c2 + dr) ÷ 2
-            r4 = (r1 + r2 + dc) ÷ 2
-            c4 = (c1 + c2 - dr) ÷ 2
-            if istree(g, r3, c3) && istree(g, r4, c4)
-                total += 1
+    @inbounds for trees in g.groups
+        n = length(trees)
+        for a in 1:n
+            r1, c1 = trees[a]
+            for b in a+1:n  # same parity guarantees integral opposite corners
+                r2, c2 = trees[b]
+                dr = r2 - r1
+                dc = c2 - c1
+                r3 = (r1 + r2 - dc) ÷ 2
+                c3 = (c1 + c2 + dr) ÷ 2
+                r4 = (r1 + r2 + dc) ÷ 2
+                c4 = (c1 + c2 - dr) ÷ 2
+                if istree(g, r3, c3) && istree(g, r4, c4)
+                    total += 1
+                end
             end
         end
     end
@@ -118,7 +137,7 @@ end
 
 # Two genuine algorithm choices over the same parsed representation.
 const DAG = ChoiceDAG(:bitrows_and_treelist)
-add_edge!(DAG, :p1_rowpair_bitrows, :bitrows_and_treelist, :axis_count, count_axis_rows)
+add_edge!(DAG, :p1_colpair_rowcols, :bitrows_and_treelist, :axis_count, count_axis_rows)
 add_edge!(DAG, :p1_diagonal_treelist, :bitrows_and_treelist, :axis_count, count_axis_diagonal)
 add_edge!(DAG, :p2_diagonal_treelist, :bitrows_and_treelist, :rotated_count, count_rotated_diagonal)
 add_edge!(DAG, :p2_side_treelist, :bitrows_and_treelist, :rotated_count, count_rotated_side)

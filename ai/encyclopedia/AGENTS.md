@@ -10,6 +10,7 @@ A local reference library of prior-year Advent of Code solutions. Agents read th
 ai/encyclopedia/
 ├── AGENTS.md                 this file (tracked)
 ├── INDEX.md                  hand-maintained index (tracked)
+├── TECHNIQUES.md             reusable Julia performance tricks (tracked)
 ├── AdventOfCode2024/         git submodule (like data), read-only
 └── AdventOfCode2025/         git submodule (like data), read-only
 ```
@@ -53,5 +54,6 @@ Rules for rows:
 - **Before** reading any solution: brainstorm at least two independent approaches and name the algorithms/data structures each would use.
 - **Then** browse `INDEX.md` for prior-year days that look related, and read the linked solutions for techniques.
 - **Then** consult other days' `ai/dayNN*.jl` versions (never the target day's `src/dayNN*.jl` nor `src/day00.jl`), as required by `ai/AGENTS.md`.
+- **For optimization**, see [`TECHNIQUES.md`](./TECHNIQUES.md) — general, reusable Julia performance tricks that worked in this repo.
 
 Do not let the encyclopedia replace brainstorming, and do not treat its code as the current year's contract — solutions here use each repo's own conventions (e.g. `solve(lines)` returning `(p1, p2)`), not this repo's `solve(lines; part1=false)`.

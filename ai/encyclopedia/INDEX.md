@@ -2,7 +2,7 @@
 
 This directory holds **git submodules**, just like the top-level `data` submodule: [`AdventOfCode2024`](./AdventOfCode2024) and [`AdventOfCode2025`](./AdventOfCode2025), added from `https://github.com/abavoil/AdventOfCode2024.git` and `https://github.com/abavoil/AdventOfCode2025.git` (clone from GitHub, never from a local checkout). They are a read-only reference library: read the day's statement first (warn and stop if missing), brainstorm your own approaches, then browse these solutions for techniques and data structures. You may read other days' code and all prior-year solutions, but never the target day's `src/dayNN*.jl` or `src/day00.jl`. The year repos are tracked as gitlinks in `.gitmodules`, not copied into this repo; only this `INDEX.md` and the directory's `AGENTS.md` are ordinary tracked files. A fresh clone needs `git clone --recurse-submodules` (or `git submodule update --init`).
 
-Technique notes below are inferred from the code itself; a file listed without a note has no obvious single label. Variants and alternate versions are included so you can compare implementations. File names containing spaces are linked with angle brackets.
+Technique notes below are inferred from the code itself; a file listed without a note has no obvious single label. Variants and alternate versions are included so you can compare implementations. File names containing spaces are linked with angle brackets. For general, reusable Julia performance tricks see [`TECHNIQUES.md`](./TECHNIQUES.md).
 
 ## 2024
 

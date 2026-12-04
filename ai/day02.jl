@@ -5,13 +5,22 @@ include("utils.jl")
 
 const CYCLE = "roygbv"
 const CYCLE2 = CYCLE * CYCLE
+const COLOR_IDX = let t = fill(UInt8(0xff), 256)
+    for (i, c) in enumerate(CYCLE)
+        t[Int(UInt8(c)) + 1] = UInt8(i - 1)
+    end
+    t
+end
+const DIST = UInt8[mod(t - p - 1, 6) + 1 for p in 0:5, t in 0:5]
 
-# Two independent ways to turn the program into part 1 plus color counts.
+program(lines) = length(lines) == 1 ? lines[1] : join(lines)
+
+# Three independent ways to turn the program into part 1 plus color counts.
 function scan_modular(lines)
     pos = 0
     total = 0
     counts = zeros(Int, 6)
-    for c in join(lines)
+    for c in program(lines)
         t = findfirst(==(c), CYCLE) - 1
         total += mod(t - pos - 1, 6) + 1
         pos = t
@@ -24,12 +33,25 @@ function scan_string_search(lines)
     pos = 0
     total = 0
     counts = zeros(Int, 6)
-    for c in join(lines)
+    for c in program(lines)
         k = findnext(==(c), CYCLE2, mod(pos, 6) + 2)
         d = k - (mod(pos, 6) + 1)
         total += d
         pos += d
         counts[mod(k - 1, 6) + 1] += 1
+    end
+    return (p1=total, counts=counts)
+end
+
+function scan_bytes(lines)
+    pos = 0
+    total = 0
+    counts = zeros(Int, 6)
+    for b in codeunits(program(lines))
+        t = Int(COLOR_IDX[Int(b) + 1])
+        total += Int(DIST[t*6 + pos + 1])
+        pos = t
+        counts[t + 1] += 1
     end
     return (p1=total, counts=counts)
 end
@@ -73,6 +95,7 @@ const DAG = let
     dag = ChoiceDAG(:lines)
     add_edge!(dag, :scan_modular, :lines, :counts, scan_modular)
     add_edge!(dag, :scan_string_search, :lines, :counts, scan_string_search)
+    add_edge!(dag, :scan_bytes, :lines, :counts, scan_bytes)
     add_edge!(dag, :p2_closed, :counts, :answers, p2_closed)
     add_edge!(dag, :p2_greedy, :counts, :answers, p2_greedy)
     @assert is_acyclic(dag)

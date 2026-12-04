@@ -2,7 +2,8 @@ using Test
 
 include("utils.jl")
 
-# Template for an AI version: copy to ai/dayNN_vM.jl and fill in the two parts.
+# Template for an AI solution: copy to ai/dayNN.jl (one solution per day) and fill in the two parts.
+# Keep competing implementations in an AlgoDAG ChoiceDAG inside this file, not in extra dayNN*.jl files.
 # Solving only one part? In the other branch call
 # `part1 || throw_not_implemented(part1)` (or `part1 && ...` for part 2 only).
 function solve(lines; part1=false)

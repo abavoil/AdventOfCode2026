@@ -1,5 +1,5 @@
 # Discovers `dayNN[_anything].jl` in src/ and ai/, benchmarks `solve(lines; part1=...)`
-# with @btime, keeps the best time/memory per day and part, and regenerates the README tables.
+# with @btime, keeps the best time/memory/allocations per day and part, and regenerates the README tables.
 # Adapted from AdventOfCode2025/update_benchmarks.jl: SHA256 caching avoids
 # re-benchmarking unchanged files; best results are persisted in results.toml so
 # they survive source changes, and the memory cell comes from the winning run.
@@ -25,7 +25,7 @@ const AI_TABLE_CLOSE = "<!-- AI_TABLE_END -->"
 
 const TIME_MULT = Dict("ns" => 1.0, "μs" => 1e3, "µs" => 1e3, "ms" => 1e6, "s" => 1e9)
 const MEM_MULT = Dict("bytes" => 1.0, "KiB" => 1024.0, "MiB" => 1024.0^2, "GiB" => 1024.0^3)
-const BTIME_RE = r"([\d.]+)\s*(ns|μs|µs|ms|s)\s+\(\d+\s+allocations?:\s*([\d.]+)\s*(bytes|KiB|MiB|GiB)\)"
+const BTIME_RE = r"([\d.]+)\s*(ns|μs|µs|ms|s)\s+\((\d+)\s+allocations?:\s*([\d.]+)\s*(bytes|KiB|MiB|GiB)\)"
 
 sha256_file(path) = bytes2hex(open(sha256, path))
 
@@ -45,11 +45,12 @@ end
 
 function parse_btime(text)
     m = match(BTIME_RE, text)
-    m === nothing && return (Inf, Inf)
-    return (parse(Float64, m[1]) * TIME_MULT[m[2]], parse(Float64, m[3]) * MEM_MULT[m[4]])
+    m === nothing && return (Inf, Inf, Inf)
+    return (parse(Float64, m[1]) * TIME_MULT[m[2]],
+            parse(Float64, m[4]) * MEM_MULT[m[5]], parse(Int, m[3]))
 end
 
-"Run one @btime and return (time_ns, bytes) parsed from its single output line."
+"Run one @btime and return (time_ns, bytes, allocations) parsed from its single output line."
 function measure(f, lines, part1::Bool)
     pipe = Pipe()
     redirect_stdout(pipe) do
@@ -65,6 +66,12 @@ end
 
 "True for the sentinel thrown by `throw_not_implemented`."
 is_not_implemented(e) = e isa ErrorException && occursin("not implemented", e.msg)
+
+"Cached results need an allocation count for every recorded part, or they are stale."
+function has_allocs(record)
+    parts = [p for p in ("part1", "part2") if haskey(record, p)]
+    return !isempty(parts) && all(p -> haskey(record[p], "allocs"), parts)
+end
 
 function bench_file(file)
     day = day_of(file)
@@ -89,9 +96,9 @@ function bench_file(file)
     parts = Dict{String,Any}()
     for (part, part1) in (("part1", true), ("part2", false))
         try
-            t, b = measure(solve_fn, lines, part1)
-            all(isfinite, (t, b)) || continue
-            parts[part] = Dict("time_ns" => t, "bytes" => b)
+            t, b, a = measure(solve_fn, lines, part1)
+            all(isfinite, (t, b, a)) || continue
+            parts[part] = Dict("time_ns" => t, "bytes" => b, "allocs" => a)
         catch e
             is_not_implemented(e) || @warn "Could not benchmark $file ($part)" exception = e
         end
@@ -112,12 +119,24 @@ function record!(daybest, file, record)
         if haskey(daybest, part) && daybest[part]["time_ns"] <= cand["time_ns"]
             continue
         end
-        daybest[part] = Dict("time_ns" => cand["time_ns"], "bytes" => cand["bytes"], "version" => file)
+        daybest[part] = Dict("time_ns" => cand["time_ns"], "bytes" => cand["bytes"],
+                             "allocs" => cand["allocs"], "version" => file)
     end
 end
 
+# Decimal units for bytes, k/M/G for counts; values below 1000 stay integers,
+# scaled values are rounded to one decimal place.
+format_memory(bytes) = bytes < 1000 ? "$(round(Int, bytes)) B" :
+                       bytes < 1000^2 ? "$(round(bytes / 1000; digits=1)) kB" :
+                       bytes < 1000^3 ? "$(round(bytes / 1000^2; digits=1)) MB" :
+                                        "$(round(bytes / 1000^3; digits=1)) GB"
+format_allocs(n) = n < 1000 ? string(n) :
+                   n < 1000^2 ? "$(round(n / 1000; digits=1))k" :
+                   n < 1000^3 ? "$(round(n / 1000^2; digits=1))M" :
+                                "$(round(n / 1000^3; digits=1))G"
+
 format_value(::Val{:time}, best) = BenchmarkTools.prettytime(best["time_ns"])
-format_value(::Val{:memory}, best) = Base.format_bytes(round(Int, best["bytes"]))
+format_value(::Val{:memory}, best) = "$(format_memory(best["bytes"])) ($(format_allocs(best["allocs"])))"
 
 day_of(file) = (m = match(DAY_RE, basename(file))) === nothing ? nothing : m[1]
 bold_cell(cell, bold) = bold ? "<strong>$cell</strong>" : cell
@@ -138,26 +157,27 @@ function best_human_run(results, day, part)
     return winner
 end
 
-"Sums the fastest human time and its memory over every day-part."
+"Sums the fastest human time, memory and allocation count over every day-part."
 function human_total(results)
     versions = get(results, "versions", Dict())
     days = sort(unique(day_of(f) for f in keys(versions) if startswith(f, "src/") && day_of(f) !== nothing))
-    total_time, total_bytes = 0.0, 0.0
+    total_time, total_bytes, total_allocs = 0.0, 0.0, 0
     for day in days, part in ("part1", "part2")
         w = best_human_run(results, day, part)
         w === nothing && continue
         total_time += w[2]["time_ns"]
         total_bytes += w[2]["bytes"]
+        total_allocs += w[2]["allocs"]
     end
-    return (total_time, total_bytes)
+    return (total_time, total_bytes, total_allocs)
 end
 
 rowspan_attr(n) = n > 1 ? " rowspan=\"$n\"" : ""
 
-"One HTML table for `dir`'s versions; columns Day | Part | File | Time | Memory."
+"One HTML table for `dir`'s versions; columns Day | Part | File | Time | Memory (allocations)."
 function html_table(results, dir)
     versions = get(results, "versions", Dict())
-    out = ["<table>", "<tr><th>Day</th><th>Part</th><th>File</th><th>Time</th><th>Memory</th></tr>"]
+    out = ["<table>", "<tr><th>Day</th><th>Part</th><th>File</th><th>Time</th><th>Memory (allocations)</th></tr>"]
     files = sort(filter(f -> startswith(f, "$dir/"), collect(keys(versions))))
     isempty(files) && push!(out, "<tr><td colspan=\"5\">No benchmarks yet</td></tr>")
     for day in sort(unique(day_of(f) for f in files if day_of(f) !== nothing))
@@ -193,10 +213,10 @@ function html_table(results, dir)
         end
     end
     if dir == "src" && !isempty(files)
-        total_time, total_bytes = human_total(results)
+        total_time, total_bytes, total_allocs = human_total(results)
         push!(out, "<tr><td colspan=\"3\" style=\"background:#fff\"><strong>Total</strong></td>" *
                    "<td style=\"background:#fff\">$(BenchmarkTools.prettytime(total_time))</td>" *
-                   "<td style=\"background:#fff\">$(Base.format_bytes(round(Int, total_bytes)))</td></tr>")
+                   "<td style=\"background:#fff\">$(format_memory(total_bytes)) ($(format_allocs(total_allocs)))</td></tr>")
     end
     push!(out, "</table>")
     return join(out, "\n")
@@ -218,14 +238,15 @@ function main()
         for file in files
             sha = sha256_file(joinpath(ROOT, file))
             cached = get(versions, file, nothing)
-            if cached !== nothing && get(cached, "sha", "") == sha &&
-               (haskey(cached, "part1") || haskey(cached, "part2"))
+            if !("--force" in ARGS) && cached !== nothing && get(cached, "sha", "") == sha && has_allocs(cached)
                 println("[skip] $file (unchanged)")
                 continue
             end
             print("[bench] $file ... ")
             r = bench_file(file)
             if r === nothing
+                # A failed re-measure leaves no usable record (no allocation count).
+                delete!(versions, file)
                 println("FAILED")
                 continue
             end

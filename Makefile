@@ -2,6 +2,7 @@
 JULIA ?= julia
 JULIA_FLAGS ?= --startup-file=no --project=.
 DAY := $(shell printf '%02d' $(N))
+BENCH_FLAGS := $(if $(FORCE),--force)
 
 .PHONY: setup test bench readme new ai
 
@@ -12,7 +13,7 @@ test:
 	$(JULIA) $(JULIA_FLAGS) test/runtests.jl
 
 bench:
-	$(JULIA) $(JULIA_FLAGS) bench/update_benchmarks.jl
+	$(JULIA) $(JULIA_FLAGS) bench/update_benchmarks.jl $(BENCH_FLAGS)
 
 readme:
 	$(JULIA) $(JULIA_FLAGS) bench/update_benchmarks.jl --readme
@@ -26,7 +27,7 @@ new:
 
 ai:
 	@test -n "$(N)" || (echo "usage: make ai N=1" && exit 1)
-	cp ai/dayXY.jl ai/day$(DAY)_v1.jl
-	perl -pi -e 's/dayXY/day$(DAY)/g; s/^# Template for [^\n]*\n//' ai/day$(DAY)_v1.jl
+	cp ai/dayXY.jl ai/day$(DAY).jl
+	perl -pi -e 's/dayXY/day$(DAY)/g; s/^# Template for [^\n]*\n//' ai/day$(DAY).jl
 	@for f in data/day$(DAY).txt data/day$(DAY)_test.txt; do test -e "$$f" || touch "$$f"; done
-	@echo "Created ai/day$(DAY)_v1.jl."
+	@echo "Created ai/day$(DAY).jl."

@@ -12,7 +12,7 @@ src/dayNN.jl          one solution per day
 src/dayNN_anything.jl alternative version of the same day
 src/utils.jl          generic helpers (compact grid printing, fast parsing, …)
 src/dayXY.jl          template, ignored by the harness
-ai/dayNN_vM.jl        AI-generated versions (own AGENTS.md)
+ai/dayNN.jl           AI-generated solutions (own AGENTS.md)
 ai/utils.jl           shim to the shared helpers in src/utils.jl
 ai/encyclopedia/      prior-year reference library (own AGENTS.md)
 ai/encyclopedia/INDEX.md   hand-maintained index of the submodules
@@ -25,7 +25,7 @@ bench/                benchmark harness + persisted best results
 
 ## Solution contract
 
-- A solution is any `src/dayNN.jl`, `src/dayNN_anything.jl` or `ai/dayNN_vM.jl` — the `_suffix` marks a version, so all versions of a day compete for the same best time. AI versions live in `ai/` under their own [AGENTS.md](./ai/AGENTS.md).
+- A solution is any `src/dayNN.jl`, `src/dayNN_anything.jl` or `ai/dayNN.jl`. Human `src/` files may keep several `_suffix` variants of a day and compete for that day's best time; `ai/` keeps one solution per day (a suffix is only for a genuinely different experiment) and uses AlgoDAG to select the fastest verified implementation inside it. AI solutions live in `ai/` under their own [AGENTS.md](./ai/AGENTS.md).
 - `src/day00.jl` is documentation only and is never benchmarked.
 - It must define `solve(lines; part1=false)`. With `part1=true` it returns part 1, otherwise part 2. A file may implement only one part: in the other branch call `throw_not_implemented(part1)` (`part1 || ...` for part 1 only, `part1 && ...` for part 2 only).
 - It should `@test` every implemented part against `data/dayNN_test.txt`. Tests run in `make test` and again when the benchmark harness loads the file.
@@ -63,7 +63,7 @@ println(solve(lines; part1=true))
 println(solve(lines))
 ```
 
-For a fresh day, run `make new N=2`: it copies `src/dayXY.jl` to `src/day02.jl`, replaces `dayXY` with `day02` throughout the copy, and creates empty `data/day02.txt` / `data/day02_test.txt`. `make ai N=2` does the same for `ai/day02_v1.jl`.
+For a fresh day, run `make new N=2`: it copies `src/dayXY.jl` to `src/day02.jl`, replaces `dayXY` with `day02` throughout the copy, and creates empty `data/day02.txt` / `data/day02_test.txt`. `make ai N=2` does the same for `ai/day02.jl`.
 
 ## Commands
 
@@ -72,10 +72,11 @@ For a fresh day, run `make new N=2`: it copies `src/dayXY.jl` to `src/day02.jl`,
 | `make` | default: same as `make bench` |
 | `make setup` | `Pkg.instantiate()` — install dependencies |
 | `make test` | run the utils tests and every day's `@test`s |
-| `make bench` | `@btime` each solution, keep best times/memory, rewrite the generated tables |
+| `make bench` | `@btime` each solution, keep best times/memory/allocations, rewrite the generated tables |
+| `make bench FORCE=1` | re-measure every solution, ignoring the SHA cache (`make FORCE=1` works too) |
 | `make readme` | regenerate the tables from `bench/results.toml` without measuring |
 | `make new N=2` | scaffold a new day from `src/dayXY.jl` |
-| `make ai N=1` | scaffold `ai/day01_v1.jl` from `ai/dayXY.jl` |
+| `make ai N=1` | scaffold `ai/day01.jl` from `ai/dayXY.jl` |
 
 Direct equivalent: `julia --startup-file=no --project=. bench/update_benchmarks.jl` (add `--readme` to skip measuring).
 
@@ -83,30 +84,30 @@ Direct equivalent: `julia --startup-file=no --project=. bench/update_benchmarks.
 
 Run `make bench` whenever you want to refresh the numbers; commit the resulting `README.md` and `bench/results.toml` together. There is no CI — measurements are local.
 
-Each version file in `src/` and `ai/` is hashed with SHA256; unchanged files are not re-benchmarked. Every measurement uses `@btime`, and the time and allocation bytes are parsed from that same output line. Each folder has one table: human versions in `src/` below, AI versions in `ai/` at the end. Rows are grouped by day and part — the Day cell spans all rows of that day and the Part cell spans every file for that part. Filenames are shown without their folder prefix, but the link still points to the full path. Part 1 rows are light blue, Part 2 light red, and an unimplemented part grey with “— not implemented”. In the human table, **bold** marks the fastest `src/` run of each day and part (filename, time and memory from that run), never an AI result; the table ends with a Total row summing those best human runs. In the AI table, **bold** marks every AI run strictly faster than the best human run for that day and part — an AI row is never bold just for being the fastest AI, and no row is bold if that day-part has no human result. `bench/results.toml` keeps the lowest time per day and part ever measured.
+Each solution file in `src/` and `ai/` is hashed with SHA256; unchanged files are not re-benchmarked (a cached entry missing its allocation count is stale and gets re-measured). Run `make bench FORCE=1` (or `make FORCE=1`) to bypass the cache and re-measure every discovered file. Every measurement uses `@btime`, and the time, allocation count and bytes are parsed from that same output line. The Memory (allocations) cell shows the byte amount with a decimal unit (B/kB/MB/GB), then the allocation count in parentheses (k/M/G multipliers); values below 1000 are integers, larger ones are rounded to one decimal place. Each folder has one table: human versions in `src/` below, AlgoDAG-tuned AI solutions in `ai/` at the end. Rows are grouped by day and part — the Day cell spans all rows of that day and the Part cell spans every file for that part. Filenames are shown without their folder prefix, but the link still points to the full path. Part 1 rows are light blue, Part 2 light red, and an unimplemented part grey with “— not implemented”. In the human table, **bold** marks the fastest `src/` run of each day and part (filename, time and memory from that run), never an AI result; the table ends with a Total row summing those best human runs. In the AI table, **bold** marks every AI run strictly faster than the best human run for that day and part — an AI row is never bold just for being the fastest AI, and no row is bold if that day-part has no human result. `bench/results.toml` keeps the lowest time per day and part ever measured.
 
 Times are machine-dependent: only compare values produced on the same machine.
 
 ## Timings and memory
 
-Bold marks the fastest `src/` run of each day and part (filename, time and memory); the Total row sums those best human runs. Part 1 rows are light blue, Part 2 light red, and unimplemented parts grey.
+Bold marks the fastest `src/` run of each day and part (filename, time and memory); the Total row sums those best human runs, including allocation counts. Part 1 rows are light blue, Part 2 light red, and unimplemented parts grey.
 
 <!-- SRC_TABLE_START -->
 <table>
-<tr><th>Day</th><th>Part</th><th>File</th><th>Time</th><th>Memory</th></tr>
-<tr><td rowspan="4" style="background:#fff">01</td><td rowspan="2" style="background:#e7f1ff">Part 1</td><td style="background:#fff"><a href="src/day01_dense.jl"><code>day01_dense.jl</code></a></td><td style="background:#e7f1ff">7.156 μs</td><td style="background:#e7f1ff">24.330 KiB</td></tr>
-<tr><td style="background:#fff"><strong><a href="src/day01_sparse.jl"><code>day01_sparse.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>5.312 μs</strong></td><td style="background:#e7f1ff"><strong>8.080 KiB</strong></td></tr>
-<tr><td rowspan="2" style="background:#ffe3e3">Part 2</td><td style="background:#fff"><a href="src/day01_dense.jl"><code>day01_dense.jl</code></a></td><td style="background:#ffe3e3">9.000 μs</td><td style="background:#ffe3e3">24.420 KiB</td></tr>
-<tr><td style="background:#fff"><strong><a href="src/day01_sparse.jl"><code>day01_sparse.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>5.618 μs</strong></td><td style="background:#ffe3e3"><strong>8.080 KiB</strong></td></tr>
-<tr><td rowspan="2" style="background:#fff">02</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><strong><a href="src/day02.jl"><code>day02.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>2.736 μs</strong></td><td style="background:#e7f1ff"><strong>16 bytes</strong></td></tr>
-<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="src/day02.jl"><code>day02.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>1.342 μs</strong></td><td style="background:#ffe3e3"><strong>16 bytes</strong></td></tr>
-<tr><td rowspan="4" style="background:#fff">03</td><td rowspan="2" style="background:#e7f1ff">Part 1</td><td style="background:#fff"><a href="src/day03.jl"><code>day03.jl</code></a></td><td style="background:#e7f1ff">83.833 μs</td><td style="background:#e7f1ff">0 bytes</td></tr>
-<tr><td style="background:#fff"><strong><a href="src/day03_faster.jl"><code>day03_faster.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>27.708 μs</strong></td><td style="background:#e7f1ff"><strong>1.170 KiB</strong></td></tr>
-<tr><td rowspan="2" style="background:#ffe3e3">Part 2</td><td style="background:#fff"><a href="src/day03.jl"><code>day03.jl</code></a></td><td style="background:#ffe3e3">7.564 ms</td><td style="background:#ffe3e3">16 bytes</td></tr>
-<tr><td style="background:#fff"><strong><a href="src/day03_faster.jl"><code>day03_faster.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>2.588 ms</strong></td><td style="background:#ffe3e3"><strong>16 bytes</strong></td></tr>
-<tr><td rowspan="2" style="background:#fff">04</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><strong><a href="src/day04.jl"><code>day04.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>155.250 μs</strong></td><td style="background:#e7f1ff"><strong>80 bytes</strong></td></tr>
-<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="src/day04.jl"><code>day04.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>1.491 ms</strong></td><td style="background:#ffe3e3"><strong>54.640 KiB</strong></td></tr>
-<tr><td colspan="3" style="background:#fff"><strong>Total</strong></td><td style="background:#fff">4.277 ms</td><td style="background:#fff">72.095 KiB</td></tr>
+<tr><th>Day</th><th>Part</th><th>File</th><th>Time</th><th>Memory (allocations)</th></tr>
+<tr><td rowspan="4" style="background:#fff">01</td><td rowspan="2" style="background:#e7f1ff">Part 1</td><td style="background:#fff"><a href="src/day01_dense.jl"><code>day01_dense.jl</code></a></td><td style="background:#e7f1ff">7.198 μs</td><td style="background:#e7f1ff">24.9 kB (15)</td></tr>
+<tr><td style="background:#fff"><strong><a href="src/day01_sparse.jl"><code>day01_sparse.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>5.340 μs</strong></td><td style="background:#e7f1ff"><strong>8.3 kB (4)</strong></td></tr>
+<tr><td rowspan="2" style="background:#ffe3e3">Part 2</td><td style="background:#fff"><a href="src/day01_dense.jl"><code>day01_dense.jl</code></a></td><td style="background:#ffe3e3">9.083 μs</td><td style="background:#ffe3e3">25.0 kB (18)</td></tr>
+<tr><td style="background:#fff"><strong><a href="src/day01_sparse.jl"><code>day01_sparse.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>5.639 μs</strong></td><td style="background:#ffe3e3"><strong>8.3 kB (4)</strong></td></tr>
+<tr><td rowspan="2" style="background:#fff">02</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><strong><a href="src/day02.jl"><code>day02.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>2.819 μs</strong></td><td style="background:#e7f1ff"><strong>16 B (1)</strong></td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="src/day02.jl"><code>day02.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>1.383 μs</strong></td><td style="background:#ffe3e3"><strong>16 B (1)</strong></td></tr>
+<tr><td rowspan="4" style="background:#fff">03</td><td rowspan="2" style="background:#e7f1ff">Part 1</td><td style="background:#fff"><a href="src/day03.jl"><code>day03.jl</code></a></td><td style="background:#e7f1ff">85.958 μs</td><td style="background:#e7f1ff">0 B (0)</td></tr>
+<tr><td style="background:#fff"><strong><a href="src/day03_faster.jl"><code>day03_faster.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>28.500 μs</strong></td><td style="background:#e7f1ff"><strong>1.2 kB (2)</strong></td></tr>
+<tr><td rowspan="2" style="background:#ffe3e3">Part 2</td><td style="background:#fff"><a href="src/day03.jl"><code>day03.jl</code></a></td><td style="background:#ffe3e3">7.756 ms</td><td style="background:#ffe3e3">16 B (1)</td></tr>
+<tr><td style="background:#fff"><strong><a href="src/day03_faster.jl"><code>day03_faster.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>2.591 ms</strong></td><td style="background:#ffe3e3"><strong>16 B (1)</strong></td></tr>
+<tr><td rowspan="2" style="background:#fff">04</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><strong><a href="src/day04.jl"><code>day04.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>155.459 μs</strong></td><td style="background:#e7f1ff"><strong>80 B (3)</strong></td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="src/day04.jl"><code>day04.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>1.532 ms</strong></td><td style="background:#ffe3e3"><strong>56.0 kB (22)</strong></td></tr>
+<tr><td colspan="3" style="background:#fff"><strong>Total</strong></td><td style="background:#fff">4.322 ms</td><td style="background:#fff">73.8 kB (38)</td></tr>
 </table>
 <!-- SRC_TABLE_END -->
 
@@ -116,20 +117,20 @@ Conventions for humans and agents live in [`AGENTS.md`](./AGENTS.md); update it 
 
 ## AI solutions
 
-`ai/` holds agent-written versions. Human versions in `src/` stay untouched; agents read the day's statement first (warn and stop if missing), brainstorm, then may read other days' versions and all prior-year [encyclopedia](./ai/encyclopedia/INDEX.md) solutions — never the target day's `src/dayNN*.jl` or `src/day00.jl` — keep several `dayNN_vM.jl` files, and iterate on their own designs. Rules and required skills live in [`ai/AGENTS.md`](./ai/AGENTS.md); the encyclopedia's own rules live in [`ai/encyclopedia/AGENTS.md`](./ai/encyclopedia/AGENTS.md).
+`ai/` holds one agent-written solution per day. Alternative implementations live inside that solution as an [AlgoDAG](https://abavoil.github.io/AlgoDAG.jl/) `ChoiceDAG`, which verifies the candidates agree on the sample input and picks the fastest verified path (see the [Advent of Code example](https://abavoil.github.io/AlgoDAG.jl/example_aoc)). Human solutions in `src/` stay untouched; agents read the day's statement first (warn and stop if missing), brainstorm, then may read other days' solutions and all prior-year [encyclopedia](./ai/encyclopedia/INDEX.md) solutions — never the target day's `src/dayNN*.jl` or `src/day00.jl` — and iterate on their own designs. Rules and required skills live in [`ai/AGENTS.md`](./ai/AGENTS.md); the encyclopedia's own rules live in [`ai/encyclopedia/AGENTS.md`](./ai/encyclopedia/AGENTS.md).
 
-Same colored part rows as the [human table](#timings-and-memory): bold marks any AI run strictly faster than the best human run for that day and part. AI versions have their own table so they never mix with `src/` files.
+Same colored part rows as the [human table](#timings-and-memory): bold marks any AI run strictly faster than the best human run for that day and part. AI solutions have their own table so they never mix with `src/` files.
 
 <!-- AI_TABLE_START -->
 <table>
-<tr><th>Day</th><th>Part</th><th>File</th><th>Time</th><th>Memory</th></tr>
-<tr><td rowspan="2" style="background:#fff">01</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><a href="ai/day01_v1.jl"><code>day01_v1.jl</code></a></td><td style="background:#e7f1ff">45.459 μs</td><td style="background:#e7f1ff">79.420 KiB</td></tr>
-<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><a href="ai/day01_v1.jl"><code>day01_v1.jl</code></a></td><td style="background:#ffe3e3">46.958 μs</td><td style="background:#ffe3e3">79.420 KiB</td></tr>
-<tr><td rowspan="2" style="background:#fff">02</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><a href="ai/day02_v1.jl"><code>day02_v1.jl</code></a></td><td style="background:#e7f1ff">7.008 μs</td><td style="background:#e7f1ff">4.030 KiB</td></tr>
-<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><a href="ai/day02_v1.jl"><code>day02_v1.jl</code></a></td><td style="background:#ffe3e3">7.833 μs</td><td style="background:#ffe3e3">4.030 KiB</td></tr>
-<tr><td rowspan="2" style="background:#fff">03</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><a href="ai/day03_v1.jl"><code>day03_v1.jl</code></a></td><td style="background:#e7f1ff">469.833 μs</td><td style="background:#e7f1ff">3.280 MiB</td></tr>
-<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><a href="ai/day03_v1.jl"><code>day03_v1.jl</code></a></td><td style="background:#ffe3e3">4.656 ms</td><td style="background:#ffe3e3">118.080 KiB</td></tr>
-<tr><td rowspan="2" style="background:#fff">04</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><a href="ai/day04_v1.jl"><code>day04_v1.jl</code></a></td><td style="background:#e7f1ff">1.178 ms</td><td style="background:#e7f1ff">631.440 KiB</td></tr>
-<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="ai/day04_v1.jl"><code>day04_v1.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>1.149 ms</strong></td><td style="background:#ffe3e3"><strong>631.440 KiB</strong></td></tr>
+<tr><th>Day</th><th>Part</th><th>File</th><th>Time</th><th>Memory (allocations)</th></tr>
+<tr><td rowspan="2" style="background:#fff">01</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><strong><a href="ai/day01.jl"><code>day01.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>5.146 μs</strong></td><td style="background:#e7f1ff"><strong>24.9 kB (11)</strong></td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="ai/day01.jl"><code>day01.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>5.160 μs</strong></td><td style="background:#ffe3e3"><strong>24.9 kB (11)</strong></td></tr>
+<tr><td rowspan="2" style="background:#fff">02</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><strong><a href="ai/day02.jl"><code>day02.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>859.127 ns</strong></td><td style="background:#e7f1ff"><strong>128 B (3)</strong></td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="ai/day02.jl"><code>day02.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>866.667 ns</strong></td><td style="background:#ffe3e3"><strong>128 B (3)</strong></td></tr>
+<tr><td rowspan="2" style="background:#fff">03</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><a href="ai/day03.jl"><code>day03.jl</code></a></td><td style="background:#e7f1ff">30.958 μs</td><td style="background:#e7f1ff">196.9 kB (735)</td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="ai/day03.jl"><code>day03.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>1.711 ms</strong></td><td style="background:#ffe3e3"><strong>196.9 kB (736)</strong></td></tr>
+<tr><td rowspan="2" style="background:#fff">04</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><strong><a href="ai/day04.jl"><code>day04.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>62.333 μs</strong></td><td style="background:#e7f1ff"><strong>688 B (4)</strong></td></tr>
+<tr><td style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="ai/day04.jl"><code>day04.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>131.167 μs</strong></td><td style="background:#ffe3e3"><strong>53.9 kB (20)</strong></td></tr>
 </table>
 <!-- AI_TABLE_END -->
