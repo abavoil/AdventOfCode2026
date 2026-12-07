@@ -198,8 +198,15 @@ end
 end
 
 @testset "timed path does not box solve" begin
-    idle(lines; part1=false) = length(lines)
-    t, b, a = measure(idle, ["a", "b"], false)
+    # A real zero-allocation solution: invokelatest in the timed path would add
+    # one 16-byte allocation, so these assertions fail on the old harness.
+    mod = Module()
+    Core.eval(mod, :(println(args...) = nothing))
+    Core.eval(mod, :(include(path::AbstractString) = Base.include($mod, path)))
+    Base.include(mod, joinpath(ROOT, "src", "day02.jl"))
+    solve_fn = Core.eval(mod, :solve)
+    lines = readlines(joinpath(DATA_DIR, "day02.txt"))
+    t, b, a = measure(solve_fn, lines, true)
     @test isfinite(t) && t > 0
     @test b == 0
     @test a == 0
