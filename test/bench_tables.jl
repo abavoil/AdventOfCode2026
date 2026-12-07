@@ -197,6 +197,14 @@ end
     @test format_allocs(3_500_000_000) == "3.5G"
 end
 
+@testset "timed path does not box solve" begin
+    idle(lines; part1=false) = length(lines)
+    t, b, a = measure(idle, ["a", "b"], false)
+    @test isfinite(t) && t > 0
+    @test b == 0
+    @test a == 0
+end
+
 @testset "cached records without allocation counts are stale" begin
     @test has_allocs(Dict("part1" => Dict("time_ns" => 1.0, "bytes" => 16.0, "allocs" => 1)))
     @test !has_allocs(Dict("part1" => Dict("time_ns" => 1.0, "bytes" => 16.0)))

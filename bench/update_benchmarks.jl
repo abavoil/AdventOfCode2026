@@ -4,8 +4,9 @@
 # re-benchmarking unchanged files; best results are persisted in results.toml so
 # they survive source changes, and the memory cell comes from the winning run.
 #
-# Julia 1.12+ note: fetch `solve` with Core.eval and call it through
-# Base.invokelatest, otherwise the module's world age hides the new method.
+# Julia 1.12+ note: fetch `solve` with Core.eval into a fresh module, then define
+# the @btime driver in Main at that world age. One invokelatest enters the driver
+# outside the timed expression, so `solve` itself is measured without boxing.
 
 using BenchmarkTools
 using TOML
@@ -52,13 +53,22 @@ end
 
 "Run one @btime and return (time_ns, bytes, allocations) parsed from its single output line."
 function measure(f, lines, part1::Bool)
+    # Define the driver after the solution module is loaded: its world age then
+    # sees solve's method, so the timed call itself needs no invokelatest boxing.
+    # It lives in Main so @btime is BenchmarkTools', not the module's println shim.
+    driver = Core.eval(Main, Meta.parse("""
+        function driver_a(f, lines, part1::Bool)
+            if part1
+                @btime \$f(\$lines; part1=true)
+            else
+                @btime \$f(\$lines; part1=false)
+            end
+        end
+    """))
     pipe = Pipe()
     redirect_stdout(pipe) do
-        if part1
-            @btime Base.invokelatest($f, $lines; part1=true)
-        else
-            @btime Base.invokelatest($f, $lines; part1=false)
-        end
+        # One world-age entry, outside the timed expression.
+        Base.invokelatest(driver, f, lines, part1)
     end
     close(pipe.in)
     return parse_btime(read(pipe.out, String))
