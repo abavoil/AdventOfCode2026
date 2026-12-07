@@ -42,6 +42,30 @@ bytes = 53882.88
 time_ns = 127375.0
 version = "ai/day04.jl"
 
+[best.05.part1]
+allocs = 616
+bytes = 19650.56
+time_ns = 63000.0
+version = "src/day05.jl"
+
+[best.05.part2]
+allocs = 198071
+bytes = 4.01604608e6
+time_ns = 5.374e6
+version = "src/day05.jl"
+
+[best.06.part1]
+allocs = 17366
+bytes = 1.04612864e6
+time_ns = 277875.0
+version = "src/day06_p1.jl"
+
+[best.07.part1]
+allocs = 1658
+bytes = 117217.28
+time_ns = 56500.0
+version = "src/day07.jl"
+
 [versions."ai/day01.jl"]
 sha = "0f5f56c5271be0caa13e1c4fab644d1f90fc4375e1a55875d22300744fcca8c6"
 
@@ -171,3 +195,40 @@ sha = "0af08d46c3c8e88a1aa9cfff9b9beb219f27dd2e4abbaf299b270096dbb70725"
     allocs = 22
     bytes = 55951.36
     time_ns = 1.532e6
+
+[versions."src/day05.jl"]
+sha = "1257f0c5704ec056536128985f66c6b84f65f35ac4d651c1a2f3eff834a9f330"
+
+    [versions."src/day05.jl".part1]
+    allocs = 616
+    bytes = 19650.56
+    time_ns = 63000.0
+
+    [versions."src/day05.jl".part2]
+    allocs = 198071
+    bytes = 4.01604608e6
+    time_ns = 5.374e6
+
+[versions."src/day06_p1.jl"]
+sha = "b1e982cff29e6fe998f31628aa10d93a805758f636f60143a202425773c3329f"
+
+    [versions."src/day06_p1.jl".part1]
+    allocs = 17366
+    bytes = 1.04612864e6
+    time_ns = 277875.0
+
+[versions."src/day06_slow.jl"]
+sha = "7e68349573d77ccbe6d1df5b4364ec962e371dba04489d1cdeb778cfbb749cd2"
+
+    [versions."src/day06_slow.jl".part1]
+    allocs = 78711
+    bytes = 5.68328192e6
+    time_ns = 2.225e7
+
+[versions."src/day07.jl"]
+sha = "8436a262b95d2b3cfbb304e4c778e7e7f278c638390740687d538e08386da95c"
+
+    [versions."src/day07.jl".part1]
+    allocs = 1658
+    bytes = 117217.28
+    time_ns = 56500.0
