@@ -19,7 +19,8 @@ const BEST = Dict{String,Any}(
 )
 
 # Synthetic: day 01 part 1 is won by an AI file, two AI files beat the human on
-# day 01 part 1, day 05 has no human runs, and day 06 has a tie and a faster AI.
+# day 01 part 1, day 05 has no human runs (so its AI rows are bold), and day 06
+# has a tie and a faster AI.
 const VERSIONS = Dict{String,Any}(
     "ai/day01_v1.jl" => Dict("part1" => Dict("time_ns" => 1_000.0, "bytes" => 512.0, "allocs" => 3),
                              "part2" => Dict("time_ns" => 3_000.0, "bytes" => 768.0, "allocs" => 4)),
@@ -144,9 +145,9 @@ end
     @test count("<strong>", row_for(ai, "ai/day01_v2.jl", "Part 1")) == 3
     @test count("<strong>", row_for(ai, "ai/day01_v1.jl", "Part 2")) == 0
     @test count("<strong>", row_for(ai, "ai/day01_v2.jl", "Part 2")) == 0
-    # No human result for day 05: nothing is bold.
-    @test count("<strong>", row_for(ai, "ai/day05_v1.jl", "Part 1")) == 0
-    @test count("<strong>", row_for(ai, "ai/day05_v1.jl", "Part 2")) == 0
+    # No human result for day 05: every measured AI row is bold (filename, time, memory).
+    @test count("<strong>", row_for(ai, "ai/day05_v1.jl", "Part 1")) == 3
+    @test count("<strong>", row_for(ai, "ai/day05_v1.jl", "Part 2")) == 3
     # Strictly faster only: 500 < 1000 is bold, 1000 == 1000 is not.
     @test count("<strong>", row_for(ai, "ai/day06_v1.jl", "Part 1")) == 3
     @test count("<strong>", row_for(ai, "ai/day06_v2.jl", "Part 1")) == 0

@@ -209,7 +209,8 @@ function html_table(results, dir)
                     is_best = if dir == "src"
                         human !== nothing && human[1] == file
                     else
-                        human !== nothing && b["time_ns"] < human[2]["time_ns"]
+                        # No human run to compare against also counts as a win.
+                        human === nothing || b["time_ns"] < human[2]["time_ns"]
                     end
                     time_cell = "<td style=\"$style\">$(bold_cell(format_value(Val(:time), b), is_best))</td>"
                     memory_cell = "<td style=\"$style\">$(bold_cell(format_value(Val(:memory), b), is_best))</td>"
