@@ -67,6 +67,18 @@ bytes = 117217.28
 time_ns = 56500.0
 version = "src/day07.jl"
 
+[best.08.part1]
+allocs = 10
+bytes = 432.0
+time_ns = 578.125
+version = "src/day08.jl"
+
+[best.08.part2]
+allocs = 10
+bytes = 432.0
+time_ns = 951.087
+version = "src/day08.jl"
+
 [versions."ai/day01.jl"]
 sha = "0f5f56c5271be0caa13e1c4fab644d1f90fc4375e1a55875d22300744fcca8c6"
 
@@ -233,3 +245,24 @@ sha = "8436a262b95d2b3cfbb304e4c778e7e7f278c638390740687d538e08386da95c"
     allocs = 1658
     bytes = 117217.28
     time_ns = 58083.0
+
+[versions."src/day08.jl"]
+sha = "994dac00af1579cd2525c27caf677ad4bdc5f5c06fbf25e45196eef19791c6be"
+
+    [versions."src/day08.jl".part1]
+    allocs = 10
+    bytes = 432.0
+    time_ns = 578.125
+
+    [versions."src/day08.jl".part2]
+    allocs = 10
+    bytes = 432.0
+    time_ns = 951.087
+
+[versions."src/day08_slow.jl"]
+sha = "801dde33e4e89bbaf81d63c4e1504f257ab4ad686a5ce8f2e85a2f1b8fc3b4e5"
+
+    [versions."src/day08_slow.jl".part1]
+    allocs = 175
+    bytes = 41809.92
+    time_ns = 19292.0

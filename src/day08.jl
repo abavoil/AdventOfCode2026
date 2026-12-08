@@ -32,12 +32,5 @@ lines = readlines("data/day08.txt")
 println(solve(lines; part1=true))
 println(solve(lines))
 
-# kkddhjrdhjkddkjd
-
-@profview @btime solve($lines; part1=true)
-@profview @btime solve($lines)
-
-# println("i\tstep\tprev_i")
-l0 = length(seed)
-join([char_at(i, seed, l0) for i in start:(start+len-1)])
-char_at(30, seed)
+# @profview @btime solve($lines; part1=true)
+# @profview @btime solve($lines)

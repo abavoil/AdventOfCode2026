@@ -115,7 +115,11 @@ Bold marks the fastest `src/` run of each day and part (filename, time and memor
 <tr><td style="background:#fff"><a href="src/day06_slow.jl"><code>day06_slow.jl</code></a></td><td style="background:#eef0f2">— not implemented</td><td style="background:#eef0f2">— not implemented</td></tr>
 <tr><td rowspan="2" style="background:#fff">07</td><td style="background:#e7f1ff">Part 1</td><td style="background:#fff"><strong><a href="src/day07.jl"><code>day07.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>58.083 μs</strong></td><td style="background:#e7f1ff"><strong>117.2 kB (1.7k)</strong></td></tr>
 <tr><td style="background:#eef0f2">Part 2</td><td style="background:#fff"><a href="src/day07.jl"><code>day07.jl</code></a></td><td style="background:#eef0f2">— not implemented</td><td style="background:#eef0f2">— not implemented</td></tr>
-<tr><td colspan="3" style="background:#fff"><strong>Total</strong></td><td style="background:#fff">10.513 ms</td><td style="background:#fff">5.3 MB (217.7k)</td></tr>
+<tr><td rowspan="4" style="background:#fff">08</td><td rowspan="2" style="background:#e7f1ff">Part 1</td><td style="background:#fff"><strong><a href="src/day08.jl"><code>day08.jl</code></a></strong></td><td style="background:#e7f1ff"><strong>578.125 ns</strong></td><td style="background:#e7f1ff"><strong>432 B (10)</strong></td></tr>
+<tr><td style="background:#fff"><a href="src/day08_slow.jl"><code>day08_slow.jl</code></a></td><td style="background:#e7f1ff">19.292 μs</td><td style="background:#e7f1ff">41.8 kB (175)</td></tr>
+<tr><td rowspan="2" style="background:#ffe3e3">Part 2</td><td style="background:#fff"><strong><a href="src/day08.jl"><code>day08.jl</code></a></strong></td><td style="background:#ffe3e3"><strong>951.087 ns</strong></td><td style="background:#ffe3e3"><strong>432 B (10)</strong></td></tr>
+<tr><td style="background:#fff"><a href="src/day08_slow.jl"><code>day08_slow.jl</code></a></td><td style="background:#eef0f2">— not implemented</td><td style="background:#eef0f2">— not implemented</td></tr>
+<tr><td colspan="3" style="background:#fff"><strong>Total</strong></td><td style="background:#fff">10.515 ms</td><td style="background:#fff">5.3 MB (217.8k)</td></tr>
 </table>
 <!-- SRC_TABLE_END -->
 
