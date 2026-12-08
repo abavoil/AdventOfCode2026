@@ -5,12 +5,12 @@ manifest_format = "2.1"
 project_hash = "54cd6ab9591c09caa4953e38c7fecede6a131122"
 
 [[deps.AlgoDAG]]
-deps = ["Chairmarks", "Graphs", "Preferences", "TOML"]
-git-tree-sha1 = "9c304d5cf6fefeaf57475d768960f39921312c98"
+deps = ["Chairmarks", "Graphs", "TOML"]
+git-tree-sha1 = "15cc25b277d5a189caac3fea46414e2c4d8dd53b"
 repo-rev = "main"
 repo-url = "https://github.com/abavoil/AlgoDAG.jl"
 uuid = "4d6efa0c-e354-49a8-b8a8-e28003a14006"
-version = "0.3.1"
+version = "0.3.2"
 
 [[deps.ArnoldiMethod]]
 deps = ["LinearAlgebra", "Random", "StaticArrays"]
